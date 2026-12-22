@@ -285,7 +285,7 @@ window.__ModuleLoader__.load({
       '}',
 
       /* ---------- light "白装甲" maintenance variant ---------- */
-      'html[data-unit02="on"] body:not([data-ds-dark-theme]){',
+      'html[data-unit02="on"] body:where(:not([data-ds-dark-theme])){',
       '  --dsw-alias-bg-base:#EAE4D9;',
       '  --dsw-alias-bg-document-preview:#EAE4D9;',
       '  --dsw-alias-bg-document-selection:rgba(182,32,38,.18);',
@@ -859,8 +859,13 @@ window.__ModuleLoader__.load({
     ];
 
     var skinMenu = null;
+    var menuListenerTimer = 0;
 
     function closeSkinMenu() {
+      if (menuListenerTimer) {
+        clearTimeout(menuListenerTimer);
+        menuListenerTimer = 0;
+      }
       if (skinMenu) {
         skinMenu.remove();
         skinMenu = null;
@@ -1031,8 +1036,9 @@ window.__ModuleLoader__.load({
       menu.style.left = left + "px";
       menu.style.top = top + "px";
       skinMenu = menu;
-      setTimeout(function () {
-        document.addEventListener("mousedown", onMenuDocDown, true);
+      menuListenerTimer = setTimeout(function () {
+        menuListenerTimer = 0;
+        if (skinMenu === menu) document.addEventListener("mousedown", onMenuDocDown, true);
       }, 0);
     }
 
@@ -1078,6 +1084,7 @@ window.__ModuleLoader__.load({
       "#skipTransition:hover{opacity:1}";
 
     var intro = null;
+    var introRemovalTimers = [];
 
     function bootDue() {
       try {
@@ -1186,9 +1193,13 @@ window.__ModuleLoader__.load({
       if (mark) markBootShown();
       window.removeEventListener("message", closing.onMessage);
       closing.layer.style.opacity = "0";
-      setTimeout(function () {
+      var removal = { layer: closing.layer, timer: 0 };
+      removal.timer = setTimeout(function () {
         closing.layer.remove();
+        var index = introRemovalTimers.indexOf(removal);
+        if (index >= 0) introRemovalTimers.splice(index, 1);
       }, 320);
+      introRemovalTimers.push(removal);
     }
 
     function startIntro() {
@@ -1274,9 +1285,15 @@ window.__ModuleLoader__.load({
       frame.src = INTRO_SRC[readSkin()] || INTRO_SRC.asuka;
     }
 
+    var replayTimer = 0;
+
     function replayIntro() {
       closeIntro(false);
-      setTimeout(startIntro, 60);
+      if (replayTimer) clearTimeout(replayTimer);
+      replayTimer = setTimeout(function () {
+        replayTimer = 0;
+        startIntro();
+      }, 60);
     }
 
     /* ============================================================
@@ -1296,6 +1313,24 @@ window.__ModuleLoader__.load({
         document.head.append(el);
         return function () {
           el.remove();
+        };
+      });
+
+      ctx.effect(function () {
+        return function () {
+          closeSkinMenu();
+          if (replayTimer) {
+            clearTimeout(replayTimer);
+            replayTimer = 0;
+          }
+          closeIntro(false);
+          while (introRemovalTimers.length) {
+            var removal = introRemovalTimers.pop();
+            clearTimeout(removal.timer);
+            removal.layer.remove();
+          }
+          applyAttr("off");
+          document.documentElement.removeAttribute("data-unit02-update");
         };
       });
 
@@ -1326,6 +1361,7 @@ window.__ModuleLoader__.load({
         return function () {
           art.remove();
           frame.remove();
+          seam.remove();
           reiArt.remove();
         };
       });
@@ -1342,10 +1378,18 @@ window.__ModuleLoader__.load({
 
       /* the identity sequence plays on launch, once per session window */
       ctx.effect(function () {
-        if (!readEnabled() || !bootDue()) return;
-        var timer = setTimeout(startIntro, 120);
+        var timer = 0;
+        if (readEnabled() && bootDue()) timer = setTimeout(function () {
+          timer = 0;
+          startIntro();
+        }, 120);
         return function () {
-          clearTimeout(timer);
+          if (timer) clearTimeout(timer);
+          if (replayTimer) {
+            clearTimeout(replayTimer);
+            replayTimer = 0;
+          }
+          closeIntro(false);
         };
       });
 
@@ -1380,7 +1424,7 @@ window.__ModuleLoader__.load({
           isOn: function () { return readEnabled(); },
           getSkin: function () { return readSkin(); },
           setSkin: function (id) {
-            if (id === "off" || id === "asuka" || id === "rei" || id === "shinji") setSkin(id);
+            if (id === "off" || id === "asuka" || id === "rei" || id === "shinji" || id === "mari") setSkin(id);
           },
           skins: function () { return SKINS.map(function (s) { return s.id; }); },
           openPicker: function () {

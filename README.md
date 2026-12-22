@@ -73,8 +73,8 @@ dsh plugin --profile desktop add dsh-eva-skins
 ⚠️ 注意：**不带版本号的 `add` 不会升级**。实测：先装 2.1.2，之后跑 `add dsh-eva-skins`（甚至 `add dsh-eva-skins@latest`）都还是 2.1.2 —— 因为 profile 里已经把版本号钉死了。必须写死目标版本，或者先删再装：
 
 ```bash
-# 升级到指定版本（把 2.1.6 换成 Releases 页上的最新版本号）
-dsh plugin --profile desktop add dsh-eva-skins@2.1.6
+# 升级到指定版本（把 2.1.7 换成 Releases 页上的最新版本号）
+dsh plugin --profile desktop add dsh-eva-skins@2.1.7
 
 # 或者：先卸载，再装最新
 dsh plugin --profile desktop remove dsh-eva-skins
@@ -82,6 +82,12 @@ dsh plugin --profile desktop add dsh-eva-skins
 ```
 
 改完同样要**彻底退出 DSH 再打开**。
+
+### DSH 兼容性
+
+`dsh-eva-skins@2.1.7` 支持原有的 DSH `0.2.x` 范围，以及 DSH `0.3.0-rc.4` 起始的 `0.3.x` 版本线。DSH 会根据插件的 `engines.dsh` 拒绝不兼容的版本。
+
+Desktop 的 `desktop` profile 只能用 DSH Desktop 随附的 `dsh` 命令管理；单独安装的 npm CLI 不支持操作该 profile。
 
 为什么不做自动更新：插件运行在 DSH 进程内部，替换自己的文件必须重启应用；宿主目前没有提供「插件自更新」接口；而且让一个界面插件自动下载并执行新代码，也不适合默认打开。
 
@@ -210,6 +216,6 @@ npm publish
 git push --follow-tags
 ```
 
-`package.json` 的 `files` 只包含 `lib`、`client`、`cordis.patch.yml`、`README.md`、`LICENSE`，所以 npm 包里不会混进安装脚本以外的杂项。
+`npm test` 运行发布包附带的 Host 路由、manifest、皮肤 API 与卸载清理回归测试。`package.json` 的 `files` 只包含 `lib`、`client`、`cordis.patch.yml`、`README.md`、`CHANGELOG.md`、`LICENSE`、版权说明和这些测试，不会混进安装脚本以外的杂项。
 
 版本历史见 [CHANGELOG.md](CHANGELOG.md)。

@@ -1,6 +1,6 @@
 {
     "name":  "dsh-eva-skins",
-    "version": "2.1.6",
+    "version": "2.1.7",
     "description": "Four EVA skins (UNIT-02 / UNIT-00 / UNIT-01 / UNIT-08) for the DeepSeek Harness desktop app: boot sequence, palette, sidebar, frame, in-app switcher.",
     "type":  "module",
     "main":  "./lib/index.js",
@@ -20,7 +20,8 @@
                   "cordis.patch.yml",
                   "README.md",
                   "CHANGELOG.md",
-                  "LICENSE"
+                  "LICENSE",
+                  "tests"
               ],
     "dsh":  {
                 "bundle":  {
@@ -34,11 +35,12 @@
                            }
             },
     "engines":  {
-                    "dsh":  "\u003e=0.2.0-rc.1 \u003c0.3.0-0"
+                    "dsh":  "\u003e=0.2.0-rc.1 \u003c0.3.0-0 || \u003e=0.3.0-rc.4 \u003c0.4.0-0"
                 },
     "peerDependencies":  {
                              "@deepseek-ai/cordis":  "\u003e=4.0.1 \u003c5.0.0",
-                             "react":  "^18.2.0"
+                             "react":  "^18.2.0 || ^19.3.1",
+                             "react-dom":  "^18.2.0 || ^19.3.1"
                          },
     "peerDependenciesMeta":  {
                                  "@deepseek-ai/cordis":  {
@@ -46,8 +48,14 @@
                                                          },
                                  "react":  {
                                                "optional":  true
-                                           }
+                                           },
+                                 "react-dom":  {
+                                                  "optional":  true
+                                              }
                              },
+    "scripts":  {
+                    "test":  "node --test tests/*.test.mjs"
+                },
     "keywords": ["dsh","dsh-plugin","deepseek-harness","theme","skin","eva","unit-02","unit-00","unit-01","unit-08"],
     "license":  "MIT",
     "repository":  {
