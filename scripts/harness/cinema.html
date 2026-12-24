@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>dsh-eva-skins v3.0 · 开机动画实时预览台</title>
+  <style>
+    @font-face {
+      font-family: "Unit02 Mincho";
+      src: url("../../assets/fonts/unit02-mincho-black.woff2") format("woff2");
+      font-weight: 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "EVA Condensed";
+      src: url("../../assets/fonts/barlow-condensed-600.woff2") format("woff2");
+      font-weight: 600;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "EVA Condensed";
+      src: url("../../assets/fonts/barlow-condensed-700.woff2") format("woff2");
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "EVA Mono";
+      src: url("../../assets/fonts/share-tech-mono-400.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "EVA DSEG7";
+      src: url("../../assets/fonts/DSEG7Classic-BoldItalic.ttf") format("truetype");
+      font-weight: 700;
+      font-style: italic;
+      font-display: swap;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #0d1118;
+      color: #eae4da;
+      font-family: "EVA Condensed", "Microsoft YaHei UI", sans-serif;
+      overflow: hidden;
+    }
+
+    /* 模拟揭幕后的工作台底板（让你直观看到动画结束后如何无缝进入工作台） */
+    #mockWorkbench {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background:
+        radial-gradient(60% 50% at 50% 40%, rgba(242, 114, 40, 0.14), transparent 70%),
+        #121015;
+    }
+
+    #mockWorkbench h1 {
+      margin: 0;
+      font: 900 32px/1.2 "Unit02 Mincho", serif;
+      letter-spacing: 0.08em;
+    }
+
+    #mockWorkbench p {
+      margin: 0;
+      color: #a89b8f;
+      font-size: 14px;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+    #stage > * { pointer-events: auto; }
+
+    /* 悬浮控制台（z-index 高于开机遮罩，方便切换 4 机体与时间轴预览） */
+    #toolbar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2147483640;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: rgba(8, 10, 16, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+    }
+
+    #toolbar button, #toolbar select {
+      height: 26px;
+      padding: 0 9px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f0eae0;
+      font: 600 12px/1 "EVA Condensed", "Microsoft YaHei UI", sans-serif;
+      cursor: pointer;
+    }
+
+    #toolbar button.is-active {
+      background: #c8282e;
+      border-color: #ff9852;
+      color: #fff;
+    }
+
+    #toolbar .sep {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.2);
+      margin: 0 2px;
+    }
+
+    #scrubber {
+      width: 120px;
+      accent-color: #f27228;
+    }
+
+    #timeReadout {
+      min-width: 78px;
+      font: 400 11px/1 "EVA Mono", monospace;
+      color: #ff9852;
+    }
+  </style>
+</head>
+<body>
+  <div id="mockWorkbench">
+    <h1>工作台已就绪 · WORKBENCH LIVE</h1>
+    <p id="doneNote">开机动画已结束或被一键跳过 — 点击顶部控制台任意机体即可重新播放</p>
+  </div>
+  <div id="stage"></div>
+
+  <div id="toolbar">
+    <button data-unit="asuka">02 明日香</button>
+    <button data-unit="rei">00 绫波丽</button>
+    <button data-unit="shinji">01 碇真嗣</button>
+    <button data-unit="mari">08 真希波</button>
+    <span class="sep"></span>
+    <select id="modeSel" title="播放模式">
+      <option value="full">完整剧场版 (20.0s)</option>
+      <option value="fast">极速模式 (4.0s)</option>
+    </select>
+    <button id="replayBtn">重播</button>
+    <button id="pauseBtn">暂停</button>
+    <input id="scrubber" type="range" min="0" max="20.0" step="0.05" value="0" />
+    <span id="timeReadout">0.0s / 20.0s</span>
+  </div>
+
+  <script type="module">
+    import { mountCinema } from "./cinema.bundle.js";
+
+    const params = new URLSearchParams(location.search);
+    let currentUnit = params.get("unit") || "asuka";
+    let currentMode = params.get("mode") || "full";
+    const autoConfirm = params.get("autoConfirm") === "1";
+    const seekInit = params.get("t");
+    const hideToolbar = params.get("clean") === "1";
+
+    const stage = document.getElementById("stage");
+    const toolbar = document.getElementById("toolbar");
+    const modeSel = document.getElementById("modeSel");
+    const scrubber = document.getElementById("scrubber");
+    const timeReadout = document.getElementById("timeReadout");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const doneNote = document.getElementById("doneNote");
+
+    if (hideToolbar) toolbar.style.display = "none";
+    modeSel.value = currentMode;
+
+    let instance = null;
+    let isPaused = false;
+
+    function syncUnitButtons() {
+      for (const btn of toolbar.querySelectorAll("button[data-unit]")) {
+        btn.classList.toggle("is-active", btn.dataset.unit === currentUnit);
+      }
+    }
+
+    function launch(seekTo = null) {
+      instance?.dispose();
+      isPaused = false;
+      pauseBtn.textContent = "暂停";
+      syncUnitButtons();
+
+      instance = mountCinema(stage, {
+        unit: currentUnit,
+        mode: currentMode,
+        autoConfirm,
+        autoConfirmSec: 1.2,
+        voice: params.get("voice") !== "0",
+        sfx: params.get("sfx") !== "0",
+        assetBase: "../../assets",
+        respectReducedMotion: false,
+        onProgress({ time, duration }) {
+          scrubber.max = String(duration);
+          scrubber.value = String(time.toFixed(2));
+          timeReadout.textContent = `${time.toFixed(1)}s / ${duration.toFixed(1)}s`;
+        },
+        onDone() {
+          doneNote.textContent = `[${currentUnit.toUpperCase()} · ${currentMode}] 完整播放结束 → 已无缝进入工作台`;
+        },
+        onSkip() {
+          doneNote.textContent = `[${currentUnit.toUpperCase()} · ${currentMode}] 已通过一键跳过秒进工作台`;
+        },
+      });
+
+      if (seekTo !== null) {
+        instance.pause();
+        instance.seek(Number(seekTo));
+        isPaused = true;
+        pauseBtn.textContent = "继续";
+      }
+
+      window.__evaCinema = instance;
+    }
+
+    toolbar.addEventListener("click", (e) => {
+      const u = e.target.closest("button[data-unit]")?.dataset.unit;
+      if (u) {
+        currentUnit = u;
+        launch();
+      }
+    });
+
+    modeSel.addEventListener("change", () => {
+      currentMode = modeSel.value;
+      launch();
+    });
+
+    document.getElementById("replayBtn").addEventListener("click", () => launch());
+    pauseBtn.addEventListener("click", () => {
+      if (!instance) return;
+      isPaused = !isPaused;
+      if (isPaused) {
+        instance.pause();
+        pauseBtn.textContent = "继续";
+      } else {
+        instance.resume();
+        pauseBtn.textContent = "暂停";
+      }
+    });
+
+    scrubber.addEventListener("input", () => {
+      if (!instance) return;
+      if (!isPaused) {
+        instance.pause();
+        isPaused = true;
+        pauseBtn.textContent = "继续";
+      }
+      instance.seek(Number(scrubber.value));
+    });
+
+    launch(seekInit !== null ? Number(seekInit) : null);
+  </script>
+</body>
+</html>

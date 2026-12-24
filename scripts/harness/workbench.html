@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="zh-CN" data-evsk-skin="asuka">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>dsh-eva-skins v3.0 · NERV 作战资源遥测 & 三标签胶囊工作台实机预览</title>
+  <style>
+    @font-face{font-family:"Unit02 Mincho";src:url("../../assets/fonts/unit02-mincho-black.woff2") format("woff2");font-weight:900;font-display:swap}
+    @font-face{font-family:"EVA Condensed";src:url("../../assets/fonts/barlow-condensed-600.woff2") format("woff2");font-weight:600;font-display:swap}
+    @font-face{font-family:"EVA Condensed";src:url("../../assets/fonts/barlow-condensed-700.woff2") format("woff2");font-weight:700;font-display:swap}
+    @font-face{font-family:"EVA Mono";src:url("../../assets/fonts/share-tech-mono-400.woff2") format("woff2");font-weight:400;font-display:swap}
+    @font-face{font-family:"EVA DSEG7";src:url("../../assets/fonts/DSEG7Classic-BoldItalic.ttf") format("truetype");font-weight:700;font-style:italic;font-display:swap}
+
+    *{box-sizing:border-box}
+    [hidden]{display:none !important}
+    html,body{margin:0;height:100%;overflow:hidden;background:var(--evsk-bg);color:var(--evsk-text);font-family:"Microsoft YaHei UI","Segoe UI",sans-serif}
+
+    /* 模拟真实 DSH 工作台框架 */
+    .shell{display:grid;grid-template-columns:246px 1fr;height:100vh;position:relative;z-index:2}
+    .sidebar{
+      display:flex;flex-direction:column;padding:14px 12px;position:relative;
+      background:linear-gradient(165deg,color-mix(in srgb,var(--evsk-sidebar-glow) 85%,transparent) 0%,color-mix(in srgb,var(--evsk-sidebar-glow2) 55%,transparent) 180px,var(--evsk-sidebar) 360px);
+      border-right:1px solid var(--evsk-sidebar-edge);
+    }
+    .brand{display:flex;align-items:center;gap:10px;padding:4px 4px 14px}
+    .brand img{width:30px;height:30px;object-fit:contain}
+    .brand-t{font:700 13.5px/1.1 "EVA Condensed",sans-serif;letter-spacing:.12em}
+    .brand-s{font:400 10.5px/1.2 "EVA Mono","Microsoft YaHei UI",monospace;color:var(--evsk-marking)}
+    .new-btn{
+      height:34px;border:1px solid var(--evsk-border-l3);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;
+      background:linear-gradient(90deg,var(--evsk-accent),color-mix(in srgb,var(--evsk-accent) 78%,var(--evsk-marking)));
+      box-shadow:0 6px 20px color-mix(in srgb,var(--evsk-accent) 32%,transparent);
+    }
+    .nav-list{margin-top:14px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--evsk-text-sec)}
+    .nav-item{padding:7px 10px;border-left:2px solid transparent}
+    .nav-item.active{background:color-mix(in srgb,var(--evsk-accent) 22%,transparent);border-left-color:var(--evsk-marking);color:var(--evsk-text)}
+    .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+    .side-plate{display:flex;align-items:baseline;justify-content:space-between;padding:8px 6px 4px;border-top:1px solid var(--evsk-border-l1)}
+    .side-num{font:700 36px/1 "EVA Condensed",sans-serif;color:var(--evsk-marking-hot)}
+    .side-sub{font:600 10.5px/1.2 "EVA Condensed",sans-serif;letter-spacing:.1em;color:var(--evsk-text-sec)}
+
+    .main{display:flex;flex-direction:column;position:relative;min-width:0}
+    .topbar{
+      height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px;
+      border-bottom:1px solid var(--evsk-border-l1);background:color-mix(in srgb,var(--evsk-bg) 78%,transparent);
+    }
+    .hud-group{display:flex;align-items:center;gap:8px;flex-shrink:0}
+
+    .chat{flex:1;overflow:auto;padding:30px 38px 20px;display:flex;flex-direction:column;gap:16px;max-width:840px}
+    .msg-user{
+      align-self:flex-end;max-width:74%;padding:10px 15px;font-size:13px;line-height:1.6;
+      background:color-mix(in srgb,var(--evsk-layer2) 86%,transparent);border:1px solid var(--evsk-border-l2);
+    }
+    .msg-ai{
+      align-self:flex-start;max-width:86%;padding:13px 17px;font-size:13px;line-height:1.65;
+      background:color-mix(in srgb,var(--evsk-layer1) 84%,transparent);border:1px solid var(--evsk-border-l1);
+      border-left:2px solid var(--evsk-marking);
+    }
+    .code-box{
+      margin-top:10px;padding:11px 13px;background:var(--evsk-code-bg);border:1px solid var(--evsk-border-l1);
+      font:400 11.5px/1.6 Consolas,"EVA Mono",monospace;color:var(--evsk-text-sec);white-space:pre-wrap;word-break:break-word;
+    }
+
+    .composer-wrap{padding:10px 38px 20px;max-width:880px;width:100%}
+    .composer{
+      padding:11px 14px 10px;background:color-mix(in srgb,var(--evsk-layer1) 92%,transparent);
+      border:1px solid var(--evsk-border-l3);border-top:2px solid var(--evsk-accent);
+      display:flex;flex-direction:column;gap:11px;
+    }
+    .composer-input{color:var(--evsk-text-ter);font-size:13px}
+    .composer-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .bar-l,.bar-r{display:flex;align-items:center;gap:8px}
+
+    /* 演示控制条（仅在本地预览台展示，便于一键切换各种实战状态） */
+    .demo-ctrl{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto}
+    .demo-ctrl button{
+      height:24px;padding:0 7px;border:1px solid var(--evsk-border-l2);background:rgba(255,255,255,.04);
+      color:var(--evsk-text-sec);font:600 10.5px/1 "Microsoft YaHei UI",sans-serif;cursor:pointer;white-space:nowrap;
+    }
+    .demo-ctrl button.on{border-color:var(--evsk-marking);color:#fff;background:color-mix(in srgb,var(--evsk-accent) 40%,transparent)}
+    .demo-sep{width:1px;height:14px;background:var(--evsk-border-l2);margin:0 2px;flex-shrink:0}
+  </style>
+  <link rel="stylesheet" href="../../src/client/ui.css" />
+</head>
+<body>
+  <!-- 真实 NERV 背景层 + 100% 原版人物线稿（与插件代码完全一致） -->
+  <div id="evskBp" class="evsk-blueprint"></div>
+  <div id="evskLineart" class="evsk-lineart"></div>
+  <div id="evskScan" class="evsk-scan"></div>
+  <div class="evsk-frame"></div>
+  <div class="evsk-seam"></div>
+  <div id="berserkBanner" class="evsk-berserk-banner"><span>⚠ PATTERN ORANGE // SYNC 400% · BERSERK 暴走モード</span></div>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img id="brandLeaf" src="../../assets/marks/nerv-02.svg" alt="" />
+        <div>
+          <div id="brandName" class="brand-t">EVANGELION-02</div>
+          <div id="brandSub" class="brand-s">弐号機 · 明日香</div>
+        </div>
+      </div>
+      <button class="new-btn" type="button">+ 新会话</button>
+      <div class="nav-list">
+        <div class="nav-item active">NERV 资源遥测与黑钥匙驾驶舱</div>
+        <div class="nav-item">开机动画 4 幕定稿归档</div>
+        <div class="nav-item">DSH Token / Cache 投影核验</div>
+      </div>
+      <div class="side-foot">
+        <button type="button" class="evsk-sidebar-replay is-wide" onclick="location.href='./cinema.html?unit='+window._cur">
+          ▶ REBOOT 开机动画
+        </button>
+        <div class="side-plate">
+          <span id="sideNum" class="side-num">02</span>
+          <span id="sideSub" class="side-sub">ASUKA / EVANGELION-02</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="demo-ctrl">
+          <button data-u="asuka" class="on">02 明日香</button>
+          <button data-u="rei">00 绫波丽</button>
+          <button data-u="shinji">01 碇真嗣</button>
+          <button data-u="mari">08 真希波</button>
+          <span class="demo-sep"></span>
+          <button id="btnQuotaMode" class="on" title="切换官方实时账户余额 LIVE QUOTA 与本地预算 LOCAL BUDGET">LIVE QUOTA</button>
+          <button id="btnCtxCycle" title="循环切换上下文占用态：42.6% 正常 → 78.4% 精神汚染 → 93.2% 低下">CTX 正常</button>
+          <button id="btnRun">内部电源</button>
+          <button id="btnBerserk">400% 暴走</button>
+        </div>
+
+        <div class="hud-group">
+          <!-- 顶栏黑钥匙风格 NERV 遥测胶囊（点击展开驾驶舱） -->
+          <button id="magiPill" type="button" class="evsk-magi-pill is-ok" aria-haspopup="dialog">
+            <span class="evsk-magi-diamonds" id="magiDiamonds"><i class="is-lit"></i><i class="is-lit"></i><i class="is-lit"></i></span>
+            <span class="evsk-magi-tag" id="magiTag">MAGI</span>
+            <span class="evsk-magi-val" id="magiVal">42.6<small>%</small></span>
+            <span class="evsk-magi-alert" id="magiAlert" hidden>汚染</span>
+            <span class="evsk-magi-sep"></span>
+            <span class="evsk-magi-cache is-hit-high" id="magiCache">HIT <b>86%</b></span>
+            <span class="evsk-magi-sep"></span>
+            <span class="evsk-magi-quota is-q-ok" id="magiQuota">¥28.40</span>
+            <span class="evsk-magi-caret">▾</span>
+          </button>
+
+          <!-- 活动限界 / 内部电源电量仪表 -->
+          <div id="batPill" class="evsk-battery is-external">
+            <span class="evsk-battery-mode" id="batMode">EXTERNAL</span>
+            <span class="evsk-battery-cells" id="batCells"></span>
+            <span class="evsk-battery-umb" id="batRead">UMBILICAL</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="chat">
+        <div class="msg-user">查清 DSH 真实的上下文、缓存命中与余额接口，并做出反重力「黑曜石 / 黑钥匙」风格的 NERV 作战资源遥测面板。</div>
+        <div class="msg-ai">
+          已直连 DSH 原生投影 <code>useProjection("contextPressure" / "contextBreakdown" / "tokenUsage" / "sessionStats")</code>、逐轮 <code>turn-tail</code> 明细，以及 <code>ctx.remote.account.getBalance</code> 官方余额接口（未登录时诚实降级为 <b>LOCAL BUDGET</b>）。点击右上角 <b>MAGI · HIT · 余额</b> 胶囊或左下角 <b>● UNIT-0x ▾</b> 胶囊即可切换预览。
+          <pre class="code-box">// DSH 真实数据通道（100% 来自运行期接口，绝不编造假数值）
+const pressure  = useProjection("contextPressure");  // projectedTokens / contextWindow
+const breakdown = useProjection("contextBreakdown"); // system / tools / messages
+const usage     = useProjection("tokenUsage");       // uncached / cacheRead / cacheWrite / out
+const balance   = await ctx.remote.account.getBalance(meta); // LIVE QUOTA (CNY/USD + bonus)</pre>
+        </div>
+      </section>
+
+      <div class="composer-wrap">
+        <div class="composer">
+          <div class="composer-input">描述你想要构建的内容，/ 调用指令，@ 文件或对话</div>
+          <div class="composer-bar">
+            <div class="bar-l">
+              <button id="capBtn" type="button" class="evsk-capsule" data-on="true">
+                <span class="evsk-capsule-dot"></span>
+                <span id="capTxt" class="evsk-capsule-txt">UNIT-02</span>
+                <span class="evsk-capsule-caret">▾</span>
+              </button>
+            </div>
+            <div class="bar-r">
+              <button id="effortBtn" type="button" class="evsk-effort-badge is-full">
+                <span id="effortTag">SYNC</span>
+                <span id="effortNum" class="evsk-effort-num">100%</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 顶栏展开的「黑钥匙风格 · NERV 作战资源驾驶舱」浮窗 -->
+  <div id="telPop" class="evsk-telemetry-pop" style="right:18px;top:52px" hidden></div>
+
+  <!-- 左下角升级版「三标签胶囊战术浮窗」（紧贴输入框顶边上方展开，不切输入文字） -->
+  <div id="pod" class="evsk-pod" style="left:284px;bottom:116px" hidden>
+    <div class="evsk-pod-head">
+      <div class="evsk-pod-tabs">
+        <button data-tab="units" class="evsk-pod-tab is-active" type="button">机体与模式</button>
+        <button data-tab="telemetry" class="evsk-pod-tab" type="button">资源与额度</button>
+        <button data-tab="tune" class="evsk-pod-tab" type="button">战术微调</button>
+      </div>
+      <span id="podCode" class="evsk-pod-ver">02</span>
+    </div>
+
+    <div id="paneUnits" class="evsk-pod-body">
+      <div id="podUnits" class="evsk-pod-units"></div>
+      <div class="evsk-pod-actions evsk-pod-actions-4">
+        <button id="podBerserk" class="evsk-pod-act" type="button">⚡ 400%暴走</button>
+        <button class="evsk-pod-act" type="button" onclick="location.href='./cinema.html?unit='+window._cur">▶ 重播开机</button>
+        <button class="evsk-pod-act" type="button" onclick="location.href='./cinema.html?unit='+window._cur+'&mode=fast'">⏩ 4s极速</button>
+        <button id="podAudio" class="evsk-pod-act is-audio-on" type="button">🔊 音效开</button>
+      </div>
+    </div>
+
+    <div id="paneTelemetry" class="evsk-pod-body evsk-pod-tel-wrap" hidden></div>
+
+    <div id="paneTune" class="evsk-pod-body evsk-pod-tune" hidden>
+      <label class="evsk-pod-slider"><span>人物线稿透明度 <b id="vLine">22%</b></span><input id="rLine" type="range" min="0" max="50" value="22" /></label>
+      <label class="evsk-pod-slider"><span>NERV 蓝图浓度 <b id="vBp">55%</b></span><input id="rBp" type="range" min="0" max="100" value="55" /></label>
+      <label class="evsk-pod-slider"><span>CRT 扫描线强度 <b id="vScan">36%</b></span><input id="rScan" type="range" min="0" max="100" value="36" /></label>
+      <div class="evsk-pod-mode-row">
+        <span>开机节奏</span>
+        <div class="evsk-pod-pills">
+          <button type="button" class="evsk-pod-pill is-on">完整</button>
+          <button type="button" class="evsk-pod-pill">4s</button>
+          <button type="button" class="evsk-pod-pill">每日</button>
+          <button type="button" class="evsk-pod-pill">关闭</button>
+        </div>
+      </div>
+      <div class="evsk-pod-checks">
+        <button type="button" class="evsk-pod-chk is-on"><i></i><span>活动限界电量</span></button>
+        <button type="button" class="evsk-pod-chk is-on"><i></i><span>MAGI 遥测</span></button>
+        <button type="button" class="evsk-pod-chk is-on"><i></i><span>顶栏缓存命中</span></button>
+        <button type="button" class="evsk-pod-chk is-on"><i></i><span>顶栏剩余额度</span></button>
+        <button type="button" class="evsk-pod-chk is-on"><i></i><span>400% 暴走联动</span></button>
+        <button type="button" class="evsk-pod-chk is-on"><i></i><span>NERV 工程蓝图</span></button>
+        <button type="button" class="evsk-pod-chk"><i></i><span>1.2s 自动确认</span></button>
+        <button type="button" class="evsk-pod-chk is-on"><i></i><span>日语播报</span></button>
+      </div>
+      <div class="evsk-pod-foot">
+        <button type="button" class="evsk-pod-reset" id="btnResetVis">重置视觉参数</button>
+        <span class="evsk-pod-hint">Ctrl+Alt+U 开关 · J 重播</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { UNITS, UNIT_KEYS } from "../../src/shared/units.js";
+    import {
+      computeCacheMetrics,
+      computeContextMetrics,
+      computeQuotaMetrics,
+      convertFromCny,
+      formatDurationShort,
+      formatMoney,
+      formatTokensCompact,
+    } from "../../src/client/telemetry.js";
+
+    const params = new URLSearchParams(location.search);
+    let cur = UNITS[params.get("unit")] ? params.get("unit") : "asuka";
+    let running = params.get("running") === "1";
+    let berserk = params.get("berserk") === "1";
+    let ctxPreset = ["ok", "warn", "crit"].includes(params.get("ctx")) ? params.get("ctx") : "ok";
+    let quotaMode = params.get("quota") === "local" ? "local" : "live";
+    let ctxMode = params.get("ctxmode") === "sync" ? "sync" : "used";
+    let usageScope = "session";
+    let budgetLimit = 50;
+    let currency = "CNY";
+    let audioOn = true;
+    let configOpen = params.get("drawer") === "1";
+    let hoverTurnIdx = -1;
+    let activePodTab = ["units", "telemetry", "tune"].includes(params.get("tab")) ? params.get("tab") : "units";
+    let runStart = Date.now() - 84860;
+
+    // 贴近真实 DSH 工作流的模拟数据（字段结构 100% 对齐 DSH tokenUsage / contextPressure / contextBreakdown / turn-tail）
+    const CTX_SCENARIOS = {
+      ok: {
+        pressure: { projectedTokens: 85240, contextWindow: 200000 },
+        breakdown: { systemTokens: 11400, toolsTokens: 18600, messageTokens: 55240 },
+      },
+      warn: {
+        pressure: { projectedTokens: 156800, contextWindow: 200000 },
+        breakdown: { systemTokens: 11400, toolsTokens: 18600, messageTokens: 126800 },
+      },
+      crit: {
+        pressure: { projectedTokens: 186400, contextWindow: 200000 },
+        breakdown: { systemTokens: 11400, toolsTokens: 18600, messageTokens: 156400 },
+      },
+    };
+
+    const MOCK_USAGE = {
+      uncachedInputTokens: 46520,
+      cacheReadTokens: 412640,
+      cacheWriteTokens: 18420,
+      outputTokens: 31840,
+    };
+
+    const MOCK_STATS = {
+      turns: 10,
+      steps: 24,
+      llmMs: 42800,
+      toolMs: 11200,
+      ttftMs: 11400,
+      ttftSteps: 10,
+      decodeMs: 49500,
+      decodeTokens: 3184,
+    };
+
+    const MOCK_TURNS = [
+      { turn: 1, model: "deepseek-reasoner", uncachedInputTokens: 12400, cacheReadTokens: 0, outputTokens: 2100, totalTokens: 14500, hitPct: 0 },
+      { turn: 2, model: "deepseek-reasoner", uncachedInputTokens: 4200, cacheReadTokens: 18600, outputTokens: 2450, totalTokens: 25250, hitPct: 81.6 },
+      { turn: 3, model: "deepseek-reasoner", uncachedInputTokens: 3800, cacheReadTokens: 26800, outputTokens: 2800, totalTokens: 33400, hitPct: 87.6 },
+      { turn: 4, model: "deepseek-flash", uncachedInputTokens: 2100, cacheReadTokens: 31400, outputTokens: 1920, totalTokens: 35420, hitPct: 93.7 },
+      { turn: 5, model: "deepseek-reasoner", uncachedInputTokens: 6900, cacheReadTokens: 35200, outputTokens: 4120, totalTokens: 46220, hitPct: 83.6 },
+      { turn: 6, model: "deepseek-reasoner", uncachedInputTokens: 2600, cacheReadTokens: 44800, outputTokens: 3100, totalTokens: 50500, hitPct: 94.5 },
+      { turn: 7, model: "deepseek-reasoner", uncachedInputTokens: 3400, cacheReadTokens: 51200, outputTokens: 3560, totalTokens: 58160, hitPct: 93.8 },
+      { turn: 8, model: "deepseek-flash", uncachedInputTokens: 1900, cacheReadTokens: 58400, outputTokens: 2480, totalTokens: 62780, hitPct: 96.8 },
+      { turn: 9, model: "deepseek-reasoner", uncachedInputTokens: 5800, cacheReadTokens: 67200, outputTokens: 4960, totalTokens: 77960, hitPct: 92.1 },
+      { turn: 10, model: "deepseek-reasoner", uncachedInputTokens: 3420, cacheReadTokens: 79040, outputTokens: 4350, totalTokens: 86810, hitPct: 95.8 },
+    ];
+
+    const MOCK_MODELS = [
+      { key: "deepseek-account/deepseek-reasoner", model: "deepseek-reasoner", turns: 8, totalTokens: 392800, sharePct: 77.1, hitPct: 87.2 },
+      { key: "deepseek-account/deepseek-flash", model: "deepseek-flash", turns: 2, totalTokens: 116620, sharePct: 22.9, hitPct: 95.6 },
+    ];
+
+    const MOCK_SCOPE_MULT = { session: 1, today: 3.4, month: 18.6 };
+
+    const root = document.documentElement;
+    const bp = document.getElementById("evskBp");
+    const lineart = document.getElementById("evskLineart");
+    const telPop = document.getElementById("telPop");
+    const pod = document.getElementById("pod");
+
+    if (params.get("cockpit") === "1") telPop.hidden = false;
+    if (params.get("pod") === "1") pod.hidden = false;
+
+    function buildCockpitHtml(compact) {
+      const sc = CTX_SCENARIOS[ctxPreset];
+      const ctxM = computeContextMetrics(sc.pressure, sc.breakdown);
+      const cacheM = computeCacheMetrics(MOCK_USAGE, MOCK_TURNS[MOCK_TURNS.length - 1], "deepseek-reasoner");
+      const accountBalance =
+        quotaMode === "live"
+          ? { status: "ready", wallets: [{ currency: "CNY", balance: "28.40" }], bonusWallets: [{ currency: "CNY", balance: "5.00" }] }
+          : { status: "signed-out", wallets: [], bonusWallets: [] };
+      const quotaM = computeQuotaMetrics({
+        accountBalance,
+        budgetLimit,
+        currency,
+        cycle: "monthly",
+        consumedCny: 15.82,
+      });
+
+      const showSync = ctxMode === "sync";
+      const mainCtxVal = (showSync ? ctxM.syncPct : ctxM.usedPct).toFixed(1);
+      const filledCtx = Math.min(10, Math.max(1, Math.round(ctxM.usedPct / 10)));
+      const ctxBadge = ctxM.level === "critical" ? "シンクロ率低下" : ctxM.level === "warn" ? "精神汚染 CAUTION" : "3/3 可決";
+      const mult = MOCK_SCOPE_MULT[usageScope];
+      const sUncached = Math.round(MOCK_USAGE.uncachedInputTokens * mult);
+      const sRead = Math.round(MOCK_USAGE.cacheReadTokens * mult);
+      const sWrite = Math.round(MOCK_USAGE.cacheWriteTokens * mult);
+      const sOut = Math.round(MOCK_USAGE.outputTokens * mult);
+      const sCostCny = cacheM.costCny * mult;
+
+      const maxT = MOCK_TURNS.reduce((m, t) => Math.max(m, t.totalTokens), 1);
+      const peek = hoverTurnIdx >= 0 ? MOCK_TURNS[hoverTurnIdx] : MOCK_TURNS[MOCK_TURNS.length - 1];
+
+      return `
+      <div class="evsk-cockpit${compact ? " is-compact" : ""}">
+        <div class="evsk-cp-head">
+          <div class="evsk-cp-head-l">
+            <span class="evsk-cp-secret">機密</span>
+            <span class="evsk-cp-title">NERV 作战资源遥测</span>
+            ${running ? '<span class="evsk-cp-live-run">内部電源稼働</span>' : ""}
+          </div>
+          <div class="evsk-cp-head-r">
+            <span class="evsk-cp-src is-${quotaM.source}"><i></i>${quotaM.sourceTag}</span>
+            ${quotaM.source === "live" ? '<button type="button" class="evsk-cp-icon-btn" title="刷新 DeepSeek 实时余额">↻</button>' : ""}
+          </div>
+        </div>
+
+        <section class="evsk-cp-card is-ctx-${ctxM.level}">
+          <div class="evsk-cp-row-head">
+            <div class="evsk-cp-sec-label">
+              <span class="evsk-cp-diamonds">${[1, 2, 3].map((i) => `<i class="${ctxM.litCores >= i ? "is-lit" : ""}"></i>`).join("")}</span>
+              <span>上下文占用 · MAGI</span>
+            </div>
+            <div class="evsk-cp-ctx-right">
+              <button type="button" class="evsk-cp-mode-chip" data-act="toggle-ctx-mode">${showSync ? "SYNC" : "CTX"}</button>
+              <span class="evsk-cp-dseg">${mainCtxVal}<small>%</small></span>
+            </div>
+          </div>
+          <div class="evsk-cp-subrow">
+            <span class="evsk-cp-mono">已用 ${formatTokensCompact(ctxM.used)} / 上限 ${formatTokensCompact(ctxM.windowTokens)} tok</span>
+            <span class="evsk-cp-badge is-${ctxM.level}">${ctxBadge}</span>
+          </div>
+          <div class="evsk-cp-cells10 is-lvl-${ctxM.level}">
+            ${Array.from({ length: 10 }, (_, i) => `<i class="${i < filledCtx ? "is-on" : ""}"></i>`).join("")}
+          </div>
+          <div class="evsk-cp-bd">
+            <div class="evsk-cp-bd-bar">
+              <span class="is-sys" style="width:${ctxM.segments.systemPct.toFixed(1)}%"></span>
+              <span class="is-tool" style="width:${ctxM.segments.toolsPct.toFixed(1)}%"></span>
+              <span class="is-msg" style="width:${ctxM.segments.messagePct.toFixed(1)}%"></span>
+            </div>
+            <div class="evsk-cp-bd-legend">
+              <span><i class="is-sys"></i>系统 ~${formatTokensCompact(ctxM.segments.systemTokens)}</span>
+              <span><i class="is-tool"></i>工具 ~${formatTokensCompact(ctxM.segments.toolsTokens)}</span>
+              <span><i class="is-msg"></i>对话 ~${formatTokensCompact(ctxM.segments.messageTokens)}</span>
+            </div>
+          </div>
+          ${ctxM.suggestCompact ? `<div class="evsk-cp-tip is-${ctxM.level}">${ctxM.level === "critical" ? "⚠ 上下文占用已超 90%（同步率临界），请立即执行 <code>/compact</code> 压缩以避免截断" : "⚠ 上下文占用已超 75%，建议使用 <code>/compact</code> 压缩以维持响应速度与缓存命中率"}</div>` : ""}
+        </section>
+
+        <section class="evsk-cp-card is-hit-${cacheM.level}">
+          <div class="evsk-cp-row-head">
+            <span class="evsk-cp-sec-label">缓存命中率 · LCL 循环</span>
+            <div class="evsk-cp-hit-nums">
+              <span class="evsk-cp-hit-sub">本轮 <b>${cacheM.lastTurnHitPct.toFixed(0)}%</b></span>
+              <span class="evsk-cp-dseg is-hit-${cacheM.level}">${cacheM.sessionHitPct.toFixed(1)}<small>%</small></span>
+            </div>
+          </div>
+          <div class="evsk-cp-hit-bar">
+            <span class="is-read" style="width:${cacheM.readSharePct.toFixed(1)}%"></span>
+            <span class="is-write" style="width:${cacheM.writeSharePct.toFixed(1)}%"></span>
+            <span class="is-miss" style="width:${cacheM.uncachedSharePct.toFixed(1)}%"></span>
+          </div>
+          <div class="evsk-cp-kpi3">
+            <div><small>命中复用 Read</small><b class="is-green">${formatTokensCompact(cacheM.cacheRead)}</b></div>
+            <div><small>新写入 Write</small><b class="is-amber">${formatTokensCompact(cacheM.cacheWrite)}</b></div>
+            <div><small>未命中 Uncached</small><b>${formatTokensCompact(cacheM.uncached)}</b></div>
+          </div>
+          <div class="evsk-cp-save-line">
+            <span>缓存等效节省 <b>${formatTokensCompact(cacheM.savedTokens)}</b> Input tok</span>
+            <span class="is-green">约省 ${formatMoney(convertFromCny(cacheM.savedCny, currency), currency)}</span>
+          </div>
+        </section>
+
+        <section class="evsk-cp-card is-quota-${quotaM.level}">
+          <div class="evsk-cp-row-head">
+            <span class="evsk-cp-sec-label">${quotaM.source === "live" ? "账户剩余额度 · 活动限界" : "预算剩余额度 · 活动限界"}</span>
+            <span class="evsk-cp-countdown">${quotaM.countdown}</span>
+          </div>
+          <div class="evsk-cp-quota-hero">
+            <div class="evsk-cp-quota-main">
+              <span class="evsk-cp-dseg evsk-cp-quota-pct">${quotaM.remainPct.toFixed(1)}<small>%</small></span>
+              <div class="evsk-cp-quota-meta">
+                <b>剩余 ${formatMoney(quotaM.remainingAmount, currency)} / ${formatMoney(quotaM.capAmount, currency)}</b>
+                <small>${quotaM.source === "live" ? "主钱包 ¥28.40 · 赠金 ¥5.00（官方实时余额）" : `本月已耗 ${formatMoney(quotaM.consumedAmount, currency)} · 本地真实聚合`}</small>
+              </div>
+            </div>
+          </div>
+          <div class="evsk-cp-bat10">
+            ${Array.from({ length: 10 }, (_, i) => `<i class="${i < quotaM.litCells ? `is-on is-${quotaM.level}` : ""}"></i>`).join("")}
+          </div>
+          ${quotaM.source === "live" ? '<div class="evsk-cp-ext-links"><a href="#usage" onclick="return false">官方用量账单 ↗</a><a href="#topup" class="is-accent" onclick="return false">充值额度 ↗</a></div>' : ""}
+          <div class="evsk-cp-divider"></div>
+          <div class="evsk-cp-scope-bar">
+            <div class="evsk-cp-seg">
+              ${[["session", "本会话"], ["today", "今日"], ["month", "本月"]].map(([id, lb]) => `<button type="button" data-scope="${id}" class="${usageScope === id ? "is-on" : ""}">${lb}</button>`).join("")}
+            </div>
+            <span class="evsk-cp-cost-tag">≈ ${formatMoney(convertFromCny(sCostCny, currency), currency)}</span>
+          </div>
+          <div class="evsk-cp-kpi4">
+            <div><small>Input</small><b>${formatTokensCompact(sUncached)}</b></div>
+            <div><small>Read</small><b class="is-green">${formatTokensCompact(sRead)}</b></div>
+            <div><small>Write</small><b class="is-amber">${formatTokensCompact(sWrite)}</b></div>
+            <div><small>Output</small><b class="is-mark">${formatTokensCompact(sOut)}</b></div>
+          </div>
+          ${usageScope === "session" ? `<div class="evsk-cp-perf-strip"><span>${MOCK_STATS.turns} 轮 / ${MOCK_STATS.steps} 步</span><span>首字 ${formatDurationShort(MOCK_STATS.ttftMs / MOCK_STATS.ttftSteps)}</span><span>吞吐 64.3 tok/s</span></div>` : ""}
+          <div class="evsk-cp-foot-tools">
+            <button type="button" class="evsk-cp-link-btn${configOpen ? " is-active" : ""}" data-act="toggle-drawer">⚙ 预算与单价</button>
+            <div class="evsk-cp-foot-right">
+              <button type="button" class="evsk-cp-link-btn">导出 JSON</button>
+              <button type="button" class="evsk-cp-link-btn">清零累计</button>
+            </div>
+          </div>
+          ${configOpen ? `
+            <div class="evsk-cp-drawer">
+              <div class="evsk-cp-drawer-row">
+                <span>币种与周期</span>
+                <div class="evsk-cp-seg-pair">
+                  <div class="evsk-cp-seg"><button type="button" class="is-on">¥ CNY</button><button type="button">$ USD</button></div>
+                  <span class="evsk-cp-seg-div"></span>
+                  <div class="evsk-cp-seg"><button type="button" class="is-on">月度</button><button type="button">每日</button></div>
+                </div>
+              </div>
+              <div class="evsk-cp-drawer-row">
+                <span>预算上限 (¥)</span>
+                <div class="evsk-cp-input-grp"><input type="number" value="${budgetLimit}" /><button type="button">应用</button></div>
+              </div>
+            </div>` : ""}
+        </section>
+
+        <section class="evsk-cp-card">
+          <div class="evsk-cp-row-head">
+            <span class="evsk-cp-sec-label">使用情况明细 · 作战履历</span>
+            <span class="evsk-cp-turn-peek">T#${peek.turn} · ${formatTokensCompact(peek.totalTokens)} · 命中 ${peek.hitPct.toFixed(0)}%</span>
+          </div>
+          <div class="evsk-cp-spark">
+            ${MOCK_TURNS.map((t, idx) => {
+              const h = Math.max(14, Math.round((t.totalTokens / maxT) * 100));
+              const readP = (t.cacheReadTokens / t.totalTokens) * 100;
+              const outP = (t.outputTokens / t.totalTokens) * 100;
+              const missP = Math.max(0, 100 - readP - outP);
+              const act = idx === (hoverTurnIdx >= 0 ? hoverTurnIdx : MOCK_TURNS.length - 1);
+              return `<button type="button" class="evsk-cp-bar-col${act ? " is-active" : ""}" data-tidx="${idx}">
+                <span class="evsk-cp-bar-stack" style="height:${h}%">
+                  <i class="is-out" style="height:${outP.toFixed(1)}%"></i>
+                  <i class="is-miss" style="height:${missP.toFixed(1)}%"></i>
+                  <i class="is-read" style="height:${readP.toFixed(1)}%"></i>
+                </span></button>`;
+            }).join("")}
+          </div>
+          <div class="evsk-cp-models">
+            ${MOCK_MODELS.map((m) => `
+              <div class="evsk-cp-model-row">
+                <div class="evsk-cp-model-top">
+                  <span class="evsk-cp-model-name">${m.model}</span>
+                  <span class="evsk-cp-model-stat">${m.turns}轮 · ${formatTokensCompact(m.totalTokens)} · 命中${m.hitPct.toFixed(0)}%</span>
+                </div>
+                <div class="evsk-cp-model-bar"><span style="width:${m.sharePct}%"></span></div>
+              </div>`).join("")}
+          </div>
+        </section>
+      </div>`;
+    }
+
+    function wireCockpitEvents(container) {
+      container.querySelectorAll("[data-act='toggle-ctx-mode']").forEach((btn) =>
+        btn.addEventListener("click", () => { ctxMode = ctxMode === "used" ? "sync" : "used"; renderAll(); }),
+      );
+      container.querySelectorAll("[data-scope]").forEach((btn) =>
+        btn.addEventListener("click", () => { usageScope = btn.dataset.scope; renderAll(); }),
+      );
+      container.querySelectorAll("[data-act='toggle-drawer']").forEach((btn) =>
+        btn.addEventListener("click", () => { configOpen = !configOpen; renderAll(); }),
+      );
+      container.querySelectorAll("[data-tidx]").forEach((btn) => {
+        btn.addEventListener("mouseenter", () => { hoverTurnIdx = Number(btn.dataset.tidx); renderCockpits(); });
+        btn.addEventListener("mouseleave", () => { hoverTurnIdx = -1; renderCockpits(); });
+      });
+    }
+
+    function renderCockpits() {
+      telPop.innerHTML = buildCockpitHtml(false);
+      wireCockpitEvents(telPop);
+      const paneTel = document.getElementById("paneTelemetry");
+      paneTel.innerHTML = buildCockpitHtml(true);
+      wireCockpitEvents(paneTel);
+    }
+
+    function applyUnit(key) {
+      cur = key;
+      window._cur = key;
+      const u = UNITS[key];
+      const p = u.palette;
+      root.setAttribute("data-evsk-skin", key);
+      const vars = {
+        "--evsk-bg": p.bg, "--evsk-layer1": p.layer1, "--evsk-layer2": p.layer2, "--evsk-layer3": p.layer3,
+        "--evsk-sidebar": p.sidebar, "--evsk-sidebar-glow": p.sidebarGlow, "--evsk-sidebar-glow2": p.sidebarGlow2,
+        "--evsk-sidebar-edge": p.sidebarEdge, "--evsk-code-bg": p.codeBlock,
+        "--evsk-accent": p.accent, "--evsk-accent-hot": p.accentHot, "--evsk-marking": p.marking,
+        "--evsk-marking-hot": p.markingHot, "--evsk-amber": p.amber, "--evsk-green": p.green,
+        "--evsk-green-hot": p.greenHot, "--evsk-text": p.text, "--evsk-text-sec": p.textSecondary,
+        "--evsk-text-ter": p.textTertiary, "--evsk-border-l1": p.borderL1, "--evsk-border-l2": p.borderL2,
+        "--evsk-border-l3": p.borderL3, "--evsk-glow": p.glowHex,
+      };
+      for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
+
+      const defOp = Math.round((u.lineartLayout.defaultOpacity || 0.24) * 100);
+      document.getElementById("rLine").value = defOp;
+      document.getElementById("vLine").textContent = defOp + "%";
+      root.style.setProperty("--evsk-lineart-op", String(defOp / 100));
+
+      bp.innerHTML = `<div class="evsk-bp-seal">${u.seal}</div><div class="evsk-bp-ruler"></div>
+        <div class="evsk-bp-meta-left"><span>${u.cage}</span><span>${u.code} // ${u.pilotRole}</span><span>A10 NERVE LINK · NOMINAL</span></div>
+        <div class="evsk-bp-meta-right"><span>${u.kanji}</span><span>${u.pilotEn}</span><span>DEEPSEEK HARNESS</span></div>`;
+
+      lineart.style.backgroundImage = `url("../../assets/${u.assets.lineart}")`;
+      lineart.style.backgroundPosition = u.lineartLayout.position;
+      lineart.style.backgroundSize = u.lineartLayout.size;
+      lineart.style.mixBlendMode = u.lineartLayout.blendMode || "screen";
+
+      document.getElementById("brandLeaf").src = `../../assets/${u.assets.nervMark}`;
+      document.getElementById("brandName").textContent = u.nameEn;
+      document.getElementById("brandSub").textContent = `${u.kanji} · ${u.pilotZh}`;
+      document.getElementById("sideNum").textContent = u.id;
+      document.getElementById("sideSub").textContent = `${u.pilotEn.split(" ")[0]} / ${u.nameEn}`;
+      document.getElementById("podCode").textContent = u.id;
+      document.getElementById("podCode").style.color = u.badgeColor || p.marking;
+
+      document.querySelectorAll(".demo-ctrl button[data-u]").forEach((b) => b.classList.toggle("on", b.dataset.u === key));
+      renderPodUnits();
+      renderAll();
+    }
+
+    function renderPodUnits() {
+      const box = document.getElementById("podUnits");
+      box.innerHTML =
+        UNIT_KEYS.map((k) => {
+          const u = UNITS[k];
+          const pos = u.avatarCrop?.position || "50% 20%";
+          const sc = u.avatarCrop?.scale ? `transform:scale(${u.avatarCrop.scale});` : "";
+          return `<button class="evsk-pod-unit${k === cur ? " is-active" : ""}" data-pick="${k}" style="--u-accent:${u.palette.accent};--u-mark:${u.badgeColor || u.palette.marking}">
+            <span class="evsk-pod-avatar-wrap"><img class="evsk-pod-avatar" src="../../assets/${u.assets.avatar}" alt="${u.pilotZh}" style="object-position:${pos};${sc}" /></span>
+            <span class="evsk-pod-unit-main"><b>${u.pilotZh} · ${u.unitLabel}</b><small>${u.shortSub}</small></span>
+            <span class="evsk-pod-unit-num">${u.id}</span></button>`;
+        }).join("") +
+        `<button class="evsk-pod-unit evsk-pod-unit-off" type="button">
+          <span class="evsk-pod-unit-main"><b>默认主题 (OFF)</b><small>一键恢复 DeepSeek Harness 原生外观</small></span>
+          <span class="evsk-pod-off-tag">NATIVE</span></button>`;
+      box.querySelectorAll("[data-pick]").forEach((b) => b.addEventListener("click", () => applyUnit(b.dataset.pick)));
+    }
+
+    function setPodTab(tabId) {
+      activePodTab = tabId;
+      pod.classList.toggle("is-wide", tabId === "telemetry");
+      document.querySelectorAll(".evsk-pod-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === tabId));
+      document.getElementById("paneUnits").hidden = tabId !== "units";
+      document.getElementById("paneTelemetry").hidden = tabId !== "telemetry";
+      document.getElementById("paneTune").hidden = tabId !== "tune";
+    }
+
+    function renderAll() {
+      const u = UNITS[cur];
+      const sc = CTX_SCENARIOS[ctxPreset];
+      const ctxM = computeContextMetrics(sc.pressure, sc.breakdown);
+
+      root.toggleAttribute("data-evsk-berserk", berserk);
+      if (berserk) root.setAttribute("data-evsk-berserk", "on");
+      document.getElementById("berserkBanner").classList.toggle("is-active", berserk);
+      document.getElementById("capBtn").classList.toggle("is-berserk", berserk);
+      document.getElementById("capBtn").classList.toggle("is-open", !pod.hidden);
+      document.getElementById("capTxt").textContent = berserk ? `${u.unitLabel} · 400%` : u.unitLabel;
+      document.getElementById("effortBtn").classList.toggle("is-berserk", berserk);
+      document.getElementById("effortTag").textContent = berserk ? "暴走" : "SYNC";
+      document.getElementById("effortNum").textContent = berserk ? "400%" : "100%";
+      document.getElementById("btnBerserk").classList.toggle("on", berserk);
+      document.getElementById("podBerserk").classList.toggle("is-danger", berserk);
+      document.getElementById("podBerserk").textContent = berserk ? "⚡ 暴走中" : "⚡ 400%暴走";
+      document.getElementById("btnRun").classList.toggle("on", running);
+      document.getElementById("btnQuotaMode").textContent = quotaMode === "live" ? "LIVE QUOTA" : "LOCAL BUDGET";
+      document.getElementById("btnQuotaMode").classList.toggle("on", quotaMode === "live");
+      document.getElementById("btnCtxCycle").textContent = ctxPreset === "ok" ? "CTX 42.6%" : ctxPreset === "warn" ? "精神汚染 78%" : "低下 93%";
+      document.getElementById("btnCtxCycle").classList.toggle("on", ctxPreset !== "ok");
+
+      const magi = document.getElementById("magiPill");
+      magi.className = `evsk-magi-pill is-${ctxM.level}${!telPop.hidden ? " is-open" : ""}`;
+      document.getElementById("magiTag").textContent = ctxMode === "sync" ? "SYNC" : "MAGI";
+      document.getElementById("magiVal").innerHTML = `${(ctxMode === "sync" ? ctxM.syncPct : ctxM.usedPct).toFixed(1)}<small>%</small>`;
+      const alertEl = document.getElementById("magiAlert");
+      alertEl.hidden = ctxM.level === "ok";
+      alertEl.textContent = ctxM.level === "critical" ? "低下" : "汚染";
+      document.getElementById("magiDiamonds").innerHTML = [1, 2, 3].map((i) => `<i class="${ctxM.litCores >= i ? "is-lit" : ""}"></i>`).join("");
+      document.getElementById("magiQuota").textContent = quotaMode === "live" ? "¥33.40" : "余68%";
+
+      const bat = document.getElementById("batPill");
+      bat.className = `evsk-battery ${running ? "is-internal is-ok" : "is-external"}`;
+      document.getElementById("batMode").textContent = running ? "内部電源" : "EXTERNAL";
+      document.getElementById("batCells").innerHTML = Array.from({ length: 8 }, (_, i) => `<i class="${!running || i < 6 ? "is-on" : ""}"></i>`).join("");
+      const read = document.getElementById("batRead");
+      read.className = running ? "evsk-battery-clock" : "evsk-battery-umb";
+      if (!running) read.textContent = "UMBILICAL";
+
+      renderCockpits();
+      setPodTab(activePodTab);
+    }
+
+    setInterval(() => {
+      if (!running) return;
+      const ms = Date.now() - runStart;
+      const cs = Math.floor(ms / 10);
+      const m = String(Math.floor(cs / 6000)).padStart(2, "0");
+      const s = String(Math.floor(cs / 100) % 60).padStart(2, "0");
+      const c = String(cs % 100).padStart(2, "0");
+      document.getElementById("batRead").innerHTML = `${m}:${s}<small>:${c}</small>`;
+    }, 60);
+
+    document.querySelectorAll(".demo-ctrl button[data-u]").forEach((b) => b.addEventListener("click", () => applyUnit(b.dataset.u)));
+    document.getElementById("btnRun").addEventListener("click", () => { running = !running; runStart = Date.now(); renderAll(); });
+    document.getElementById("btnBerserk").addEventListener("click", () => { berserk = !berserk; renderAll(); });
+    document.getElementById("podBerserk").addEventListener("click", () => { berserk = !berserk; renderAll(); });
+    document.getElementById("podAudio").addEventListener("click", (e) => {
+      audioOn = !audioOn;
+      e.target.classList.toggle("is-audio-on", audioOn);
+      e.target.textContent = audioOn ? "🔊 音效开" : "🔇 已静音";
+    });
+    document.getElementById("btnQuotaMode").addEventListener("click", () => { quotaMode = quotaMode === "live" ? "local" : "live"; renderAll(); });
+    document.getElementById("btnCtxCycle").addEventListener("click", () => {
+      ctxPreset = ctxPreset === "ok" ? "warn" : ctxPreset === "warn" ? "crit" : "ok";
+      renderAll();
+    });
+    document.getElementById("magiPill").addEventListener("click", () => {
+      telPop.hidden = !telPop.hidden;
+      if (!telPop.hidden) pod.hidden = true;
+      renderAll();
+    });
+    document.getElementById("capBtn").addEventListener("click", () => {
+      pod.hidden = !pod.hidden;
+      if (!pod.hidden) telPop.hidden = true;
+      renderAll();
+    });
+    document.querySelectorAll(".evsk-pod-tab").forEach((b) => b.addEventListener("click", () => setPodTab(b.dataset.tab)));
+
+    document.getElementById("rLine").addEventListener("input", (e) => {
+      document.getElementById("vLine").textContent = e.target.value + "%";
+      root.style.setProperty("--evsk-lineart-op", String(Number(e.target.value) / 100));
+    });
+    document.getElementById("rBp").addEventListener("input", (e) => {
+      document.getElementById("vBp").textContent = e.target.value + "%";
+      root.style.setProperty("--evsk-blueprint-op", String(Number(e.target.value) / 100));
+    });
+    document.getElementById("rScan").addEventListener("input", (e) => {
+      document.getElementById("vScan").textContent = e.target.value + "%";
+      root.style.setProperty("--evsk-scanline-op", String(Number(e.target.value) / 100));
+    });
+    document.getElementById("btnResetVis").addEventListener("click", () => {
+      const defOp = Math.round((UNITS[cur].lineartLayout.defaultOpacity || 0.24) * 100);
+      document.getElementById("rLine").value = defOp;
+      document.getElementById("vLine").textContent = defOp + "%";
+      document.getElementById("rBp").value = 55;
+      document.getElementById("vBp").textContent = "55%";
+      document.getElementById("rScan").value = 36;
+      document.getElementById("vScan").textContent = "36%";
+      root.style.setProperty("--evsk-lineart-op", String(defOp / 100));
+      root.style.setProperty("--evsk-blueprint-op", "0.55");
+      root.style.setProperty("--evsk-scanline-op", "0.36");
+    });
+
+    applyUnit(cur);
+  </script>
+</body>
+</html>

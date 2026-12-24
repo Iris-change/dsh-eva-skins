@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none">
+  <!-- 原作 A10 神经连接脑部/脊椎剖面监测矢量图 -->
+  <g stroke="#FF9418" stroke-width="1.2" opacity="0.35">
+    <line x1="20" y1="210" x2="620" y2="210" stroke-dasharray="4 4"/>
+    <line x1="230" y1="20" x2="230" y2="400" stroke-dasharray="4 4"/>
+    <circle cx="230" cy="185" r="138" stroke-dasharray="6 4"/>
+    <circle cx="230" cy="185" r="102" stroke-dasharray="2 5"/>
+  </g>
+
+  <!-- 头部侧视轮廓与脑区（A10 神经核） -->
+  <g stroke="#FF9418" stroke-width="2">
+    <!-- 颅骨与下颌工业线稿 -->
+    <path d="M 162 290 C 148 258, 134 224, 136 184 C 138 118, 186 78, 248 80 C 306 82, 344 122, 344 176 C 344 202, 336 226, 326 244 L 334 260 L 316 272 L 320 288 L 298 302 L 266 306 L 254 344 L 180 344 Z" fill="#FF9418" fill-opacity="0.06"/>
+    <!-- 大脑皮层轮廓 -->
+    <path d="M 164 192 C 158 148, 192 104, 246 106 C 292 108, 320 138, 316 178 C 312 206, 290 222, 260 222 C 242 222, 232 232, 224 246 C 194 244, 168 222, 164 192 Z" stroke-width="1.5"/>
+    <!-- 脑沟分区分隔线 -->
+    <path d="M 192 128 C 216 144, 228 168, 224 202" stroke-width="1" opacity="0.7"/>
+    <path d="M 244 108 C 254 142, 250 176, 236 218" stroke-width="1" opacity="0.7"/>
+    <path d="M 284 126 C 276 154, 268 182, 256 216" stroke-width="1" opacity="0.7"/>
+    <path d="M 172 174 C 212 168, 266 168, 310 178" stroke-width="1" opacity="0.7"/>
+    <!-- A10 神经节点核心 -->
+    <circle cx="232" cy="186" r="14" stroke-width="2" fill="#FF9418" fill-opacity="0.22"/>
+    <circle cx="232" cy="186" r="4" fill="#FF9418"/>
+    <!-- 颈椎脉冲节段 -->
+    <rect x="206" y="256" width="24" height="10"/>
+    <rect x="204" y="272" width="26" height="10"/>
+    <rect x="202" y="288" width="28" height="10"/>
+    <rect x="200" y="304" width="30" height="10"/>
+    <rect x="198" y="320" width="32" height="10"/>
+  </g>
+
+  <!-- 引出标注线 -->
+  <g stroke="#FF9418" stroke-width="1.2">
+    <polyline points="246,186 382,118 468,118"/>
+    <polyline points="274,158 386,158 468,158"/>
+    <polyline points="234,277 386,277 468,277"/>
+    <circle cx="382" cy="118" r="2.5" fill="#FF9418"/>
+    <circle cx="386" cy="158" r="2.5" fill="#FF9418"/>
+    <circle cx="386" cy="277" r="2.5" fill="#FF9418"/>
+  </g>
+
+  <g fill="#FF9418" font-family="monospace" font-size="12">
+    <text x="476" y="122">A10 NERVE CORE</text>
+    <text x="476" y="162">FRONTAL LOBE</text>
+    <text x="476" y="281">SPINAL SOCKET</text>
+  </g>
+</svg>

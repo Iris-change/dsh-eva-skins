@@ -1,0 +1,774 @@
+/* dsh-eva-skins v3.0 — 原图无损切层动画样式（真实 3D 旋入原图全息翼屏 + 格纳库切角「機密」72 刻度圆形同步率确认卡） */
+
+.evsk-c-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  background: var(--evsk-bg-deep, #050406);
+  color: var(--evsk-text, #f0eae0);
+  font-family: "EVA Condensed", "Barlow Condensed", "Microsoft YaHei UI", sans-serif;
+  user-select: none;
+  opacity: 1;
+  transition: opacity 0.24s ease-out;
+}
+
+.evsk-c-root.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.evsk-c-canvas-3d,
+.evsk-c-canvas-2d,
+.evsk-c-canvas-lcl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.evsk-c-canvas-2d {
+  z-index: 1;
+}
+
+.evsk-c-canvas-lcl {
+  z-index: 3;
+}
+
+.evsk-c-canvas-3d {
+  z-index: 4;
+}
+
+/* 克制哑光扫描微纹 */
+.evsk-c-scan {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0 2px,
+    rgba(0, 0, 0, 0.13) 2px 3px
+  );
+  opacity: 0.36;
+}
+
+/* ═════════ ACT 2 · 原图高清无框蜂窝屏 & 切角活动限界玻璃屏（随分辨率等比放大，充满座舱压迫感！） ═════════ */
+.evsk-wings {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4.5%;
+  height: 55%;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(10px, 2vw, 34px);
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.evsk-wing {
+  position: relative;
+  will-change: transform, opacity;
+}
+
+.evsk-wing-frame {
+  position: relative;
+  overflow: visible;
+}
+
+.evsk-wing-frame-l {
+  width: clamp(360px, 43.5vw, 860px);
+  aspect-ratio: 532 / 342;
+}
+
+.evsk-wing-frame-r {
+  width: clamp(380px, 46.5vw, 920px);
+  aspect-ratio: 576 / 342;
+}
+
+.evsk-wing-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+/* 左翼无框蜂窝中枢内的实时跳动 DSEG7 时钟（随屏幕等比缩放） */
+.evsk-wing-left-clock {
+  position: absolute;
+  left: 48.0%;
+  top: 47.6%;
+  width: 29.2%;
+  height: 18%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: skewY(2.1deg);
+  font: 700 italic clamp(18px, 2.55vw, 50px) / 1 "EVA DSEG7", "EVA Mono", monospace;
+  letter-spacing: 0.02em;
+  color: #dff4ff;
+  text-shadow:
+    0 0 10px color-mix(in srgb, var(--evsk-marking, #6ce2ff) 70%, transparent),
+    0 0 22px rgba(255, 255, 255, 0.28);
+}
+
+/* 右翼活动限界玻璃屏内的斜向透视实时 DSEG7 04:59:88（随屏幕等比缩放） */
+.evsk-wing-right-clock {
+  position: absolute;
+  left: 12.2%;
+  top: 39.2%;
+  width: 52.0%;
+  height: 32%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  transform: rotate(-4.1deg) skewX(-1.5deg);
+  font: 700 italic clamp(30px, 4.45vw, 88px) / 1 "EVA DSEG7", "EVA Mono", monospace;
+  letter-spacing: 0.015em;
+}
+
+.evsk-wing-rc-ghost {
+  color: rgba(255, 148, 32, 0.13);
+}
+
+.evsk-wing-rc-live {
+  position: absolute;
+  left: 0;
+  color: #ff9c2a;
+  text-shadow:
+    0 0 12px rgba(255, 152, 36, 0.72),
+    0 0 26px rgba(255, 110, 24, 0.35);
+}
+
+/* 右翼底部 STOP / SLOW / NORMAL / RACING 动态高亮框（随屏幕等比缩放） */
+.evsk-wing-right-modes {
+  position: absolute;
+  left: 12.0%;
+  top: 75.6%;
+  width: 48.8%;
+  height: 9.4%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2.0%;
+  transform: rotate(-0.6deg);
+}
+
+.evsk-wing-right-modes span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 clamp(8px, 0.96vw, 17px) / 1 "EVA Condensed", sans-serif;
+  letter-spacing: 0.08em;
+  color: rgba(255, 198, 130, 0.72);
+  background: rgba(14, 22, 30, 0.86);
+  border: 1px solid rgba(255, 156, 42, 0.34);
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.evsk-wing-right-modes span.is-lit {
+  background: linear-gradient(180deg, #ffb042, #e86c1c);
+  border-color: #ffe09a;
+  color: #0b0604;
+  box-shadow: 0 0 12px rgba(255, 148, 36, 0.75);
+}
+
+/* 全息翼屏极微弱纵向能量扫描光带（让原图屏幕自带呼吸电感） */
+.evsk-wing-left-sweep,
+.evsk-wing-right-sweep {
+  position: absolute;
+  inset: 8% 6%;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    transparent 100%
+  );
+  background-size: 100% 38%;
+  background-repeat: no-repeat;
+  animation: evsk-wing-scan 3.4s linear infinite;
+  mix-blend-mode: screen;
+}
+
+.evsk-wing-right-sweep {
+  animation-delay: -1.6s;
+}
+
+@keyframes evsk-wing-scan {
+  0% { background-position: 0 -40%; }
+  100% { background-position: 0 140%; }
+}
+
+/* ═════════ ACT 4 · 1:1 还原预览图 2 现代 EVA 格纳库重型机械切角「機密」确认卡 ═════════ */
+.evsk-c-auth-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 18px 20px 28px;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.97);
+  transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.evsk-c-auth-stage.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.evsk-c-top-warn-strip {
+  position: absolute;
+  top: 14px;
+  left: 24px;
+  right: 24px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-linear-gradient(
+    -58deg,
+    color-mix(in srgb, var(--evsk-accent, #e85494) 16%, transparent) 0 12px,
+    transparent 12px 24px
+  );
+  border-top: 1px solid color-mix(in srgb, var(--evsk-accent, #e85494) 24%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--evsk-accent, #e85494) 24%, transparent);
+  pointer-events: none;
+}
+
+.evsk-c-top-warn-strip span {
+  padding: 0 22px;
+  background: rgba(24, 7, 13, 0.72);
+  font: 700 18px/1 "EVA Condensed", sans-serif;
+  letter-spacing: 0.32em;
+  color: color-mix(in srgb, var(--evsk-accent-hot, #ff7ab5) 48%, transparent);
+}
+
+.evsk-c-auth-banner {
+  width: min(94vw, 1520px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 10px;
+}
+
+.evsk-c-hazard-wing {
+  flex: 1;
+  height: clamp(28px, 3vw, 44px);
+  background: repeating-linear-gradient(
+    -58deg,
+    var(--evsk-accent-hot, #ff4b6e) 0 14px,
+    transparent 14px 28px
+  );
+  opacity: 0.94;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--evsk-accent, #e85494) 55%, transparent));
+}
+
+.evsk-c-auth-titles {
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.evsk-c-auth-unit {
+  font: 900 clamp(36px, 4.8vw, 72px) / 0.98 "Unit02 Mincho", "Georgia", serif;
+  letter-spacing: 0.08em;
+  color: #f8d278;
+  text-shadow:
+    0 2px 24px rgba(248, 206, 108, 0.45),
+    0 0 8px rgba(255, 172, 72, 0.28);
+}
+
+.evsk-c-auth-sub {
+  margin-top: 5px;
+  font: 700 clamp(18px, 1.8vw, 28px) / 1 "Unit02 Mincho", "Georgia", serif;
+  letter-spacing: 0.22em;
+  color: #efc062;
+  text-shadow: 0 0 14px rgba(246, 190, 92, 0.32);
+}
+
+/* 主卡片外框：按 60vw 等比缩放，在 720p/1080p/2K/4K 上均紧贴左右格纳库塔吊，绝不显小！ */
+.evsk-c-confirm {
+  position: relative;
+  width: clamp(620px, 60vw, 1060px);
+  padding: clamp(24px, 2.3vw, 36px) clamp(24px, 2.3vw, 36px) clamp(18px, 1.9vw, 28px);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--evsk-accent-deep, #521428) 54%, rgba(16, 6, 12, 0.88)),
+    rgba(13, 5, 10, 0.92)
+  );
+  box-shadow:
+    0 28px 76px rgba(0, 0, 0, 0.82),
+    0 0 42px color-mix(in srgb, var(--evsk-accent, #e85494) 28%, transparent);
+}
+
+.evsk-c-bezel-svg {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--evsk-accent-hot, #ff5e8c) 55%, transparent));
+}
+
+/* 顶部双条发光横幅 */
+.evsk-c-ribbons {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 98px;
+  margin-bottom: 16px;
+}
+
+.evsk-c-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--evsk-accent, #e85494) 46%, rgba(28, 8, 18, 0.9)),
+    color-mix(in srgb, var(--evsk-accent, #e85494) 18%, rgba(16, 6, 12, 0.72))
+  );
+  border: 1px solid color-mix(in srgb, var(--evsk-accent-hot, #ff7ab5) 56%, transparent);
+  font: 700 14px/1.2 "EVA Condensed", "Microsoft YaHei UI", sans-serif;
+  letter-spacing: 0.1em;
+  color: #fff5ec;
+}
+
+.evsk-c-ribbon-gem {
+  color: #ff8ea8;
+  font-size: 13px;
+}
+
+/* 预览图 2 同款：斜置 (6deg) 霓虹双边半透明六边形「機密」大章！ */
+.evsk-c-secret-seal {
+  position: absolute;
+  right: 18px;
+  top: 12px;
+  z-index: 4;
+  width: 96px;
+  height: 108px;
+  transform: rotate(6deg);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: var(--evsk-accent-hot, #ff547c);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--evsk-accent-hot, #ff446e) 78%, transparent));
+}
+
+.evsk-c-secret-seal::before {
+  content: "";
+  position: absolute;
+  inset: 3.5px;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--evsk-accent, #d82850) 76%, #24060e),
+    color-mix(in srgb, var(--evsk-accent-deep, #581024) 84%, #18040a)
+  );
+}
+
+.evsk-c-secret-seal::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--evsk-accent-hot, #ff5c8a) 78%, #340814),
+    color-mix(in srgb, var(--evsk-accent, #c82448) 72%, #1d050c)
+  );
+}
+
+.evsk-c-secret-seal span {
+  position: relative;
+  z-index: 2;
+  font: 900 32px/1 "Unit02 Mincho", "Noto Serif CJK JP", serif;
+  color: #1c050a;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgba(255, 190, 200, 0.3);
+}
+
+/* 中央主体：左大头像四角瞄准框 + 右 178px 粉金表盘同步率大环 */
+.evsk-c-confirm-body {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 224px;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  border: 1px solid color-mix(in srgb, var(--evsk-accent-hot, #ff7ab5) 40%, transparent);
+  background: rgba(12, 5, 11, 0.54);
+}
+
+.evsk-c-pilot-col {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.evsk-c-avatar-frame {
+  position: relative;
+  padding: 7px;
+  flex-shrink: 0;
+}
+
+.evsk-c-av-br {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: var(--evsk-accent-hot, #ff6c96);
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(0 0 6px var(--evsk-accent-hot, #ff6c96));
+}
+
+.evsk-c-av-br.tl { top: 0; left: 0; border-top-width: 2.5px; border-left-width: 2.5px; }
+.evsk-c-av-br.tr { top: 0; right: 0; border-top-width: 2.5px; border-right-width: 2.5px; }
+.evsk-c-av-br.bl { bottom: 0; left: 0; border-bottom-width: 2.5px; border-left-width: 2.5px; }
+.evsk-c-av-br.br { bottom: 0; right: 0; border-bottom-width: 2.5px; border-right-width: 2.5px; }
+
+.evsk-c-avatar-wrap {
+  width: clamp(136px, 11.8vw, 190px);
+  height: clamp(136px, 11.8vw, 190px);
+  border: 1.5px solid color-mix(in srgb, var(--evsk-accent-hot, #ff7ab5) 75%, transparent);
+  background: #000;
+  overflow: hidden;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--evsk-accent, #e85494) 32%, transparent);
+}
+
+.evsk-c-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+.evsk-c-pilot-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.evsk-c-pilot-title {
+  font: 900 22px/1.15 "Unit02 Mincho", "Noto Serif CJK JP", "Microsoft YaHei", serif;
+  color: #fff6ec;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.evsk-c-pilot-sub {
+  font: 700 16px/1.15 "EVA Condensed", sans-serif;
+  letter-spacing: 0.14em;
+  color: #f6cd72;
+}
+
+.evsk-c-pilot-rule {
+  height: 1px;
+  width: 100%;
+  margin: 2px 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--evsk-accent-hot, #ff7ab5) 65%, transparent), transparent);
+}
+
+.evsk-c-pilot-unit {
+  font: 600 13.5px/1.2 "EVA Mono", monospace;
+  color: var(--evsk-text-sec, #d2c2cc);
+}
+
+.evsk-c-pilot-role {
+  font: 400 12px/1.2 "EVA Mono", monospace;
+  color: var(--evsk-text-ter, #9f8b96);
+}
+
+/* 右侧 178px 粉金精密表盘发光圆形同步率大环（1:1 还原预览图 2！） */
+.evsk-c-ring-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid color-mix(in srgb, var(--evsk-accent-hot, #ff7ab5) 28%, transparent);
+  padding-left: 16px;
+}
+
+.evsk-c-ring-box {
+  position: relative;
+  width: clamp(168px, 14.5vw, 228px);
+  height: clamp(168px, 14.5vw, 228px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.evsk-c-ring-aura {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 166, 102, 0.22) 0%, rgba(255, 84, 132, 0.12) 55%, transparent 74%);
+  pointer-events: none;
+}
+
+.evsk-c-ring-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 14px rgba(255, 174, 96, 0.55));
+}
+
+.evsk-c-ring-arc {
+  transform: rotate(-90deg);
+  transform-origin: 90px 90px;
+}
+
+.evsk-c-ring-ticks {
+  animation: evsk-ring-spin 30s linear infinite;
+  transform-origin: 90px 90px;
+}
+
+@keyframes evsk-ring-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.evsk-c-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.evsk-c-ring-val {
+  font: 700 36px/1 "EVA Condensed", sans-serif;
+  color: #fff8ee;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 14px rgba(255, 206, 128, 0.55);
+}
+
+.evsk-c-ring-lab {
+  margin-top: 4px;
+  font: 900 14px/1 "Unit02 Mincho", serif;
+  color: #f6cd72;
+  letter-spacing: 0.18em;
+}
+
+.evsk-c-ring-code {
+  margin-top: 2px;
+  font: 400 11.5px/1 "EVA Mono", monospace;
+  color: var(--evsk-text-sec, #d2c2cc);
+  letter-spacing: 0.14em;
+}
+
+/* 底部确认按钮 + 独立薄荷绿 3 秒自动通过轨道（1:1 还原预览图 2 底部结构！） */
+.evsk-c-confirm-btn {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--evsk-accent-hot, #ff7ab5);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--evsk-accent, #e85494) 38%, #1a0710),
+    color-mix(in srgb, var(--evsk-accent, #e85494) 76%, #2c0b1a)
+  );
+  color: #fff8f0;
+  font: 700 15.5px/1 "EVA Condensed", "Microsoft YaHei UI", sans-serif;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  overflow: hidden;
+  transition: filter 0.14s ease;
+}
+
+.evsk-c-confirm-btn:hover {
+  filter: brightness(1.16);
+}
+
+.evsk-c-confirm-rail {
+  position: relative;
+  z-index: 2;
+  margin-top: 10px;
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(132, 240, 176, 0.25);
+  overflow: hidden;
+}
+
+.evsk-c-confirm-auto-bar {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #48e59a, #8effc4);
+  box-shadow: 0 0 12px rgba(102, 248, 178, 0.85);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* ═════════ 双语字幕、右下角控制条（静音+一键跳过，绝不遮挡任何画面元素） ═════════ */
+.evsk-c-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 18px;
+  background: rgba(6, 7, 11, 0.86);
+  border: 1px solid var(--evsk-border-l2, rgba(242, 114, 40, 0.32));
+  border-left: 3px solid var(--evsk-marking, #f27228);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.evsk-c-caption.is-visible {
+  opacity: 1;
+}
+
+.evsk-c-caption-zh {
+  font: 900 14px/1.25 "Unit02 Mincho", "Noto Serif CJK JP", "Microsoft YaHei", serif;
+  letter-spacing: 0.14em;
+  color: #f4efe6;
+}
+
+.evsk-c-caption-ja {
+  font: 400 10px/1.2 "EVA Mono", monospace;
+  color: var(--evsk-marking, #f27228);
+}
+
+.evsk-c-controls {
+  position: absolute;
+  right: 26px;
+  bottom: 18px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: bottom 0.2s ease;
+}
+
+/* Act 3 期间右下角由 STOP/SLOW/NORMAL/RACING 严丝合缝贴底，控制条自动上移停靠在速率条正上方（还原预览图 3 位置！） */
+.evsk-c-controls.is-magi-phase {
+  bottom: clamp(86px, 11.5vh, 136px);
+}
+
+.evsk-c-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 13px;
+  background: rgba(8, 9, 14, 0.88);
+  border: 1px solid var(--evsk-border-l3, rgba(242, 114, 40, 0.45));
+  color: #f0eae0;
+  font: 700 12px/1 "EVA Condensed", "Microsoft YaHei UI", sans-serif;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.evsk-c-skip:hover {
+  background: color-mix(in srgb, var(--evsk-accent, #c8282e) 55%, #08090e);
+  border-color: var(--evsk-marking-hot, #ff9852);
+}
+
+.evsk-c-skip kbd {
+  padding: 1px 5px;
+  font: 600 10px/1 "EVA Mono", monospace;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: var(--evsk-marking-hot, #ff9852);
+}
+
+.evsk-c-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  background: rgba(8, 9, 14, 0.86);
+  border: 1px solid var(--evsk-border-l2, rgba(242, 114, 40, 0.34));
+  color: var(--evsk-text-sec, #c2b6a8);
+  font: 600 11px/1 "EVA Mono", "Microsoft YaHei UI", monospace;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.evsk-c-audio-btn:hover,
+.evsk-c-audio-btn.is-blocked {
+  border-color: var(--evsk-marking-hot, #ff9852);
+  color: var(--evsk-marking-hot, #ff9852);
+}
+
+.evsk-c-static {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  background: #050406;
+}
+
+.evsk-c-static-ja {
+  font: 900 clamp(40px, 7vw, 84px) / 1.1 "Unit02 Mincho", serif;
+  transform: scaleX(0.84);
+  color: #f0eae0;
+}
+
+.evsk-c-static-en {
+  font: 600 13px/1 "EVA Mono", monospace;
+  letter-spacing: 0.26em;
+  color: var(--evsk-marking, #f27228);
+}
+
+@media (max-width: 960px) {
+  .evsk-wings {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+    top: 44px;
+    height: auto;
+  }
+  .evsk-wing-frame-l,
+  .evsk-wing-frame-r {
+    width: min(86vw, 390px);
+  }
+  .evsk-c-confirm-body {
+    grid-template-columns: 1fr;
+  }
+  .evsk-c-ring-col {
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-left: 0;
+    padding-top: 10px;
+  }
+}

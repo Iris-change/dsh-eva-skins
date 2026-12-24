@@ -1,6 +1,6 @@
 ﻿$ErrorActionPreference = 'Stop'
 Write-Host '=========================================='
-Write-Host ' DeepSeek Harness  EVA 皮肤合集（经典版 2.1.7）- 卸载'
+Write-Host ' DeepSeek Harness  EVA 皮肤合集 - 卸载'
 Write-Host '=========================================='
 Write-Host ''
 

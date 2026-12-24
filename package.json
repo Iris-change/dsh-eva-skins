@@ -1,70 +1,95 @@
 {
-    "name":  "dsh-eva-skins",
-    "version": "2.1.7",
-    "description": "Four EVA skins (UNIT-02 / UNIT-00 / UNIT-01 / UNIT-08) for the DeepSeek Harness desktop app: boot sequence, palette, sidebar, frame, in-app switcher.",
-    "type":  "module",
-    "main":  "./lib/index.js",
-    "exports":  {
-                    ".":  {
-                              "default":  "./lib/index.js"
-                          },
-                    "./client":  {
-                                     "default":  "./client/client.js"
-                                 },
-                    "./package.json":  "./package.json"
-                },
-    "files":  [
+  "name": "dsh-eva-skins",
+  "version": "3.0.1",
+  "description": "Four EVA pilot skins (UNIT-02 Asuka / UNIT-00 Rei / UNIT-01 Shinji / UNIT-08 Mari) for DeepSeek Harness: original 3D+2D boot cinematic, NERV HQ tactical HUD, and composer capsule command pod.",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
     "NOTICE.md",
-                  "lib",
-                  "client",
-                  "cordis.patch.yml",
-                  "README.md",
-                  "CHANGELOG.md",
-                  "LICENSE",
-                  "tests",
-                  "!tests/windows-cli.test.mjs"
-              ],
-    "dsh":  {
-                "bundle":  {
-                               "patch":  "./cordis.patch.yml"
-                           },
-                "client":  {
-                               "inject":  [
-                                              "@deepseek-ai/dsh-client-ui-theme"
-                                          ],
-                               "platform":  "web"
-                           }
-            },
-    "engines":  {
-                    "dsh":  "\u003e=0.2.0-rc.1 \u003c0.3.0-0 || \u003e=0.3.0-rc.4 \u003c0.4.0-0"
-                },
-    "peerDependencies":  {
-                             "@deepseek-ai/cordis":  "\u003e=4.0.1 \u003c5.0.0",
-                             "react":  "^18.2.0 || ^19.3.1",
-                             "react-dom":  "^18.2.0 || ^19.3.1"
-                         },
-    "peerDependenciesMeta":  {
-                                 "@deepseek-ai/cordis":  {
-                                                             "optional":  true
-                                                         },
-                                 "react":  {
-                                               "optional":  true
-                                           },
-                                 "react-dom":  {
-                                                  "optional":  true
-                                              }
-                             },
-    "scripts":  {
-                    "test":  "node --test tests/*.test.mjs"
-                },
-    "keywords": ["dsh","dsh-plugin","deepseek-harness","theme","skin","eva","unit-02","unit-00","unit-01","unit-08"],
-    "license":  "MIT",
-    "repository":  {
-                       "type":  "git",
-                       "url":  "git+https://github.com/iris-change/dsh-eva-skins.git"
-                   },
-    "homepage":  "https://github.com/iris-change/dsh-eva-skins#readme",
-    "publishConfig":  {
-                          "access":  "public"
-                      }
+    "lib",
+    "assets",
+    "cordis.patch.yml",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.3"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "preview": "node scripts/preview-server.mjs"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "~3.18.5"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "^0.170.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.1 <5.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "theme",
+    "skin",
+    "eva",
+    "evangelion",
+    "unit-02",
+    "unit-00",
+    "unit-01",
+    "unit-08"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iris-change/dsh-eva-skins.git"
+  },
+  "homepage": "https://github.com/iris-change/dsh-eva-skins#readme",
+  "publishConfig": {
+    "access": "public"
+  }
 }

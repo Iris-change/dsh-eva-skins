@@ -9,7 +9,7 @@ DSH=""
 
 echo ""
 echo "  ================================================"
-echo "   DSH EVA skins 2.1.7 classic · installer  (macOS)"
+echo "   DSH EVA skins · installer  (macOS)"
 echo "  ================================================"
 echo ""
 
