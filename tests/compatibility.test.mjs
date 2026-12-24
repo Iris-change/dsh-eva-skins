@@ -38,6 +38,21 @@ test("public skin API and light-theme selector include current fixes", async () 
   assert.match(source, /closeSkinMenu\(\)/);
 });
 
+test("replay hotkey leaves Ctrl+Alt+B to the DSH host and uses Ctrl+Alt+J", async () => {
+  const source = await readFile(join(root, "client", "client.js"), "utf8");
+  assert.match(source, /e\.ctrlKey && e\.altKey && \(e\.key === "j" \|\| e\.key === "J"\)/);
+  assert.doesNotMatch(source, /e\.key === "b" \|\| e\.key === "B"/);
+});
+
+test("classic update badge only offers same-major (2.x) updates", async () => {
+  const source = await readFile(join(root, "client", "client.js"), "utf8");
+  assert.match(source, /hasUpdate: !!latest && sameMajor\(latest, self\) && cmpVer\(latest, self\) > 0/);
+  const body = source.match(/function sameMajor\(a, b\) \{[\s\S]*?\n    \}/)[0];
+  const sameMajor = new Function(`${body}; return sameMajor;`)();
+  assert.equal(sameMajor("3.0.1", "2.1.7"), false);
+  assert.equal(sameMajor("2.1.8", "2.1.7"), true);
+});
+
 test("Host registers the four intro mounts and version route", async () => {
   const { apply } = await import("../lib/index.js");
   const routes = [];

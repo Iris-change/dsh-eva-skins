@@ -1,5 +1,13 @@
 ## 2.1.7
 
+经典回退版：保留 2.x 界面，供喜欢旧界面的 DSH 0.2 / 0.3 用户长期使用。
+
+### 安全与安装
+- Windows `install.ps1` / `uninstall.ps1` 改为与 3.0.1 相同的实现：只调用 DSH Desktop 随附的 `dsh plugin` 命令，失败时保留退出码并停止；不再在 CLI 失败后直接改写 profile、追加 `cordis.patch.yml` 或递归删除插件目录（避免误删 link 安装的源目录）。
+
+### 兼容性
+- 重播开机动画快捷键改为 `Ctrl+Alt+J`（与 3.x 一致），不再拦截 `Ctrl+Alt+B`，把它留给 DSH 宿主。`Ctrl+Alt+U` 不变。
+- 胶囊的更新提示只针对 2.x 范围，不会在 npm `latest` 指向 3.x 后持续提示回退用户升级。
 ### 兼容性
 - 保留原有 DSH 0.2.x 兼容范围，并新增对 DSH `0.3.0-rc.4` 起始的 0.3.x 版本线支持，修复当前 DSH 将插件判定为 `incompatible-version` 后跳过的问题。
 - 客户端 peer 依赖声明接受 DSH 0.2 所用 React 18 和 DSH 0.3 所用 React 19.3。

@@ -21,7 +21,8 @@
                   "README.md",
                   "CHANGELOG.md",
                   "LICENSE",
-                  "tests"
+                  "tests",
+                  "!tests/windows-cli.test.mjs"
               ],
     "dsh":  {
                 "bundle":  {

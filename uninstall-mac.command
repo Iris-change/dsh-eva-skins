@@ -8,7 +8,7 @@ DSH=""
 
 echo ""
 echo "  ================================================"
-echo "   DSH EVA skins · uninstaller  (macOS)"
+echo "   DSH EVA skins 2.1.7 classic · uninstaller  (macOS)"
 echo "  ================================================"
 echo ""
 

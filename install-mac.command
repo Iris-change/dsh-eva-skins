@@ -9,7 +9,7 @@ DSH=""
 
 echo ""
 echo "  ================================================"
-echo "   DSH EVA skins · installer  (macOS)"
+echo "   DSH EVA skins 2.1.7 classic · installer  (macOS)"
 echo "  ================================================"
 echo ""
 
@@ -105,7 +105,7 @@ echo "  现在请【彻底退出】DeepSeek Harness（Cmd+Q），再重新打开
 echo "  打开后，输入框左下角会出现 ● UNIT-02 胶囊，点一下可切换："
 echo "     默认主题 / UNIT-02(明日香) / UNIT-00(绫波丽) / UNIT-01(碇真嗣) / UNIT-08(真希波)"
 echo ""
-echo "  快捷键：Control+Option+U 开关皮肤   Control+Option+B 重播开机动画"
+echo "  快捷键：Control+Option+U 开关皮肤   Control+Option+J 重播开机动画"
 echo ""
 read -n 1 -s -r -p "  按任意键退出… "
 echo ""

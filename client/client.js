@@ -894,6 +894,11 @@ window.__ModuleLoader__.load({
       return 0;
     }
 
+    function sameMajor(a, b) {
+      return (parseInt(String(a || "0").split(".")[0], 10) || 0) ===
+        (parseInt(String(b || "0").split(".")[0], 10) || 0);
+    }
+
     function selfVersion() {
       if (updateInfo && updateInfo.self) return Promise.resolve(updateInfo.self);
       return fetch("/eva-skins-version", { cache: "no-store" })
@@ -940,7 +945,8 @@ window.__ModuleLoader__.load({
             var info = {
               self: self,
               latest: latest,
-              hasUpdate: !!latest && cmpVer(latest, self) > 0,
+              /* 经典版只提示同一主版本（2.x）的更新，不把回退用户推向 3.x 重构版 */
+              hasUpdate: !!latest && sameMajor(latest, self) && cmpVer(latest, self) > 0,
               at: Date.now()
             };
             updateInfo = info;
@@ -1393,14 +1399,15 @@ window.__ModuleLoader__.load({
         };
       });
 
-      /* keyboard: Ctrl+Alt+U toggles the skin, Ctrl+Alt+B replays the intro */
+      /* keyboard: Ctrl+Alt+U toggles the skin, Ctrl+Alt+J replays the intro.
+       * 2.1.7 起不再拦截 Ctrl+Alt+B，把它留给 DSH 0.3 宿主快捷键（与 3.x 一致）。 */
       ctx.effect(function () {
         function onKey(e) {
           if (e.ctrlKey && e.altKey && (e.key === "u" || e.key === "U")) {
             e.preventDefault();
             setEnabled(!readEnabled());
           }
-          if (e.ctrlKey && e.altKey && (e.key === "b" || e.key === "B")) {
+          if (e.ctrlKey && e.altKey && (e.key === "j" || e.key === "J")) {
             e.preventDefault();
             replayIntro();
           }
