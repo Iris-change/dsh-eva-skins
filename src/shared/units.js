@@ -206,7 +206,7 @@ export const UNITS = Object.freeze({
     avatarCrop: { position: "50% 22%", scale: 1.06 },
     badgeColor: "#9CE634",
     palette: {
-      // 通透深紫黑曜色阶
+      // 通透深紫暗铁色阶
       bg: "#120F1F",
       layer1: "#19152B",
       layer2: "#221C38",

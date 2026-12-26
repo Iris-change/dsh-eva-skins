@@ -102,7 +102,7 @@
       </div>
       <button class="new-btn" type="button">+ 新会话</button>
       <div class="nav-list">
-        <div class="nav-item active">NERV 资源遥测与黑钥匙驾驶舱</div>
+        <div class="nav-item active">NERV 作战资源遥测驾驶舱</div>
         <div class="nav-item">开机动画 4 幕定稿归档</div>
         <div class="nav-item">DSH Token / Cache 投影核验</div>
       </div>
@@ -132,7 +132,7 @@
         </div>
 
         <div class="hud-group">
-          <!-- 顶栏黑钥匙风格 NERV 遥测胶囊（点击展开驾驶舱） -->
+          <!-- 顶栏 NERV 遥测胶囊（点击展开驾驶舱） -->
           <button id="magiPill" type="button" class="evsk-magi-pill is-ok" aria-haspopup="dialog">
             <span class="evsk-magi-diamonds" id="magiDiamonds"><i class="is-lit"></i><i class="is-lit"></i><i class="is-lit"></i></span>
             <span class="evsk-magi-tag" id="magiTag">MAGI</span>
@@ -155,7 +155,7 @@
       </header>
 
       <section class="chat">
-        <div class="msg-user">查清 DSH 真实的上下文、缓存命中与余额接口，并做出反重力「黑曜石 / 黑钥匙」风格的 NERV 作战资源遥测面板。</div>
+        <div class="msg-user">接入 DSH 真实的上下文、缓存命中与余额接口，实时展示 NERV 作战资源遥测驾驶舱。</div>
         <div class="msg-ai">
           已直连 DSH 原生投影 <code>useProjection("contextPressure" / "contextBreakdown" / "tokenUsage" / "sessionStats")</code>、逐轮 <code>turn-tail</code> 明细，以及 <code>ctx.remote.account.getBalance</code> 官方余额接口（未登录时诚实降级为 <b>LOCAL BUDGET</b>）。点击右上角 <b>MAGI · HIT · 余额</b> 胶囊或左下角 <b>● UNIT-0x ▾</b> 胶囊即可切换预览。
           <pre class="code-box">// DSH 真实数据通道（100% 来自运行期接口，绝不编造假数值）
@@ -189,7 +189,7 @@ const balance   = await ctx.remote.account.getBalance(meta); // LIVE QUOTA (CNY/
     </main>
   </div>
 
-  <!-- 顶栏展开的「黑钥匙风格 · NERV 作战资源驾驶舱」浮窗 -->
+  <!-- 顶栏展开的 NERV 作战资源驾驶舱浮窗 -->
   <div id="telPop" class="evsk-telemetry-pop" style="right:18px;top:52px" hidden></div>
 
   <!-- 左下角升级版「三标签胶囊战术浮窗」（紧贴输入框顶边上方展开，不切输入文字） -->
