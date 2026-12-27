@@ -6,6 +6,22 @@ export const SKIN_IDS = Object.freeze(["off", "asuka", "rei", "shinji", "mari"])
 export const UNIT_KEYS = Object.freeze(["asuka", "rei", "shinji", "mari"]);
 export const DEFAULT_SKIN = "asuka";
 
+// 经典原作暖金橙色 LCL 液面色板（与二号机明日香默认注入色一致，可按角色单独启用）
+export const CLASSIC_LCL_PALETTE = Object.freeze({
+  lclTop: "#F9B85C",
+  lclMid: "#D96A24",
+  lclDeep: "#5A1614",
+  lclJuice: "#F4A442",
+  lclUnitTint: "#D96A24",
+});
+
+// 除二号机（本身即橙色注入）外，支持单独切换经典橙色 LCL 注入的机体与参数键映射
+export const LCL_ORANGE_PREF_KEYS = Object.freeze({
+  rei: "lclOrangeRei",
+  shinji: "lclOrangeShinji",
+  mari: "lclOrangeMari",
+});
+
 export const UNITS = Object.freeze({
   asuka: {
     key: "asuka",
@@ -342,6 +358,17 @@ export function getUnit(keyOrId) {
     if (UNITS[k].id === keyOrId) return UNITS[k];
   }
   return UNITS[DEFAULT_SKIN];
+}
+
+export function isClassicLclEnabled(skin, prefs) {
+  if (skin === "asuka") return true;
+  const prefKey = LCL_ORANGE_PREF_KEYS[skin];
+  return prefKey ? Boolean(prefs?.[prefKey]) : false;
+}
+
+export function resolveLclPalette(unit, classicOrange = false) {
+  if (!classicOrange) return unit.palette;
+  return { ...unit.palette, ...CLASSIC_LCL_PALETTE };
 }
 
 export const VOICE_CUES = Object.freeze([

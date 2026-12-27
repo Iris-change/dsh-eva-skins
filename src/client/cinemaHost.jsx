@@ -1,7 +1,7 @@
 // 开机动画壳层（挂载 DSH 原生 shell.overlay 槽位，懒加载 53 KiB 的 lib/client.cinema.js）
 /* global __dshRequire */
 import React from "react";
-import { ASSET_PREFIX } from "../shared/units.js";
+import { ASSET_PREFIX, isClassicLclEnabled } from "../shared/units.js";
 import { runtime, useStore } from "./store.js";
 import { markBootPlayed, shouldAutoPlayBoot } from "./prefs.js";
 
@@ -97,6 +97,7 @@ export function makeCinemaOverlay(prefs) {
             autoConfirm,
             // 旧值 3.0s：用户反馈确认卡绿色倒计时太长，压到 1.2s，点击依旧可立即放行。
             autoConfirmSec: 1.2,
+            lclOrange: isClassicLclEnabled(activeRun.skin, prefs.get()),
             voice,
             sfx,
             assetBase: ASSET_PREFIX,

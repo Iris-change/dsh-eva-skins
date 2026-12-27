@@ -79,13 +79,16 @@ function ComposerFrame({ unit, onOpen }) {
 export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
   // 第三标签「战术微调」：只有切到该页时才挂载，并且只订阅调参页用到的字段
   function CapsuleTuneTab({ prefs, isOff }) {
-    const [lineartOpacity, blueprintOpacity, scanlineOpacity, hudBlueprint, bootMode, hudBattery, hudMagi, telemetryShowCache, telemetryShowQuota, hudBerserk, autoConfirm, voice, sfx] =
+    const [lineartOpacity, blueprintOpacity, scanlineOpacity, hudBlueprint, bootMode, lclOrangeRei, lclOrangeShinji, lclOrangeMari, hudBattery, hudMagi, telemetryShowCache, telemetryShowQuota, hudBerserk, autoConfirm, voice, sfx] =
       useStorePick(prefs.store, (s) => [
         s.lineartOpacity,
         s.blueprintOpacity,
         s.scanlineOpacity,
         s.hudBlueprint,
         s.bootMode,
+        s.lclOrangeRei,
+        s.lclOrangeShinji,
+        s.lclOrangeMari,
         s.hudBattery,
         s.hudMagi,
         s.telemetryShowCache,
@@ -101,6 +104,9 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
       scanlineOpacity,
       hudBlueprint,
       bootMode,
+      lclOrangeRei,
+      lclOrangeShinji,
+      lclOrangeMari,
       hudBattery,
       hudMagi,
       telemetryShowCache,
@@ -110,6 +116,7 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
       voice,
       sfx,
     };
+    const allLclOrange = Boolean(state.lclOrangeRei && state.lclOrangeShinji && state.lclOrangeMari);
     return (
       <div className="evsk-pod-body evsk-pod-tune">
         {/* 视觉实时滑块 */}
@@ -150,6 +157,45 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
                 onClick={() => prefs.set("bootMode", id)}
               >
                 {lab}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* LCL 经典橙色注入（按角色独立开关；02 明日香默认为橙色） */}
+        <div className="evsk-pod-mode-row">
+          <span title="按角色切换经典 LCL 橙色注入（02 明日香默认为橙色）">橙色注入</span>
+          <div className="evsk-pod-pills">
+            <button
+              type="button"
+              disabled={isOff}
+              aria-pressed={allLclOrange}
+              title="一键全选 / 取消全部角色的经典 LCL 橙色注入（02 明日香默认为橙色）"
+              className={`evsk-pod-pill evsk-pod-pill-lcl${allLclOrange ? " is-on" : ""}`}
+              onClick={() => {
+                const next = !allLclOrange;
+                const patch = { lclOrangeRei: next, lclOrangeShinji: next, lclOrangeMari: next };
+                if (typeof prefs.setMany === "function") prefs.setMany(patch);
+                else for (const [k, v] of Object.entries(patch)) prefs.set(k, v);
+              }}
+            >
+              全员
+            </button>
+            {[
+              ["lclOrangeRei", "00", "零号机 · 绫波丽"],
+              ["lclOrangeShinji", "01", "初号机 · 碇真嗣"],
+              ["lclOrangeMari", "08", "八号机 · 真希波"],
+            ].map(([key, code, name]) => (
+              <button
+                key={key}
+                type="button"
+                disabled={isOff}
+                aria-pressed={Boolean(state[key])}
+                title={`${name}：${state[key] ? "经典 LCL 橙色注入已开启" : "当前为机体主题色（点击开启经典橙色 LCL 注入）"}`}
+                className={`evsk-pod-pill evsk-pod-pill-lcl${state[key] ? " is-on" : ""}`}
+                onClick={() => prefs.set(key, !state[key])}
+              >
+                {code}
               </button>
             ))}
           </div>

@@ -150,6 +150,7 @@
       <option value="full">完整剧场版 (20.0s)</option>
       <option value="fast">极速模式 (4.0s)</option>
     </select>
+    <button id="lclOrangeBtn" type="button" title="强制经典 LCL 橙色注入（02 明日香默认为橙色）">橙色 LCL</button>
     <button id="replayBtn">重播</button>
     <button id="pauseBtn">暂停</button>
     <input id="scrubber" type="range" min="0" max="20.0" step="0.05" value="0" />
@@ -162,6 +163,7 @@
     const params = new URLSearchParams(location.search);
     let currentUnit = params.get("unit") || "asuka";
     let currentMode = params.get("mode") || "full";
+    let currentLclOrange = params.get("lclOrange") === "1";
     const autoConfirm = params.get("autoConfirm") === "1";
     const seekInit = params.get("t");
     const hideToolbar = params.get("clean") === "1";
@@ -169,6 +171,7 @@
     const stage = document.getElementById("stage");
     const toolbar = document.getElementById("toolbar");
     const modeSel = document.getElementById("modeSel");
+    const lclOrangeBtn = document.getElementById("lclOrangeBtn");
     const scrubber = document.getElementById("scrubber");
     const timeReadout = document.getElementById("timeReadout");
     const pauseBtn = document.getElementById("pauseBtn");
@@ -184,6 +187,9 @@
       for (const btn of toolbar.querySelectorAll("button[data-unit]")) {
         btn.classList.toggle("is-active", btn.dataset.unit === currentUnit);
       }
+      const isOrange = currentUnit === "asuka" || currentLclOrange;
+      lclOrangeBtn.classList.toggle("is-active", isOrange);
+      lclOrangeBtn.textContent = currentUnit === "asuka" ? "橙色 LCL (默认)" : (currentLclOrange ? "橙色 LCL: 开" : "橙色 LCL: 关");
     }
 
     function launch(seekTo = null) {
@@ -195,6 +201,7 @@
       instance = mountCinema(stage, {
         unit: currentUnit,
         mode: currentMode,
+        lclOrange: currentUnit === "asuka" || currentLclOrange,
         autoConfirm,
         autoConfirmSec: 1.2,
         voice: params.get("voice") !== "0",
@@ -234,6 +241,12 @@
 
     modeSel.addEventListener("change", () => {
       currentMode = modeSel.value;
+      launch();
+    });
+
+    lclOrangeBtn.addEventListener("click", () => {
+      if (currentUnit === "asuka") return;
+      currentLclOrange = !currentLclOrange;
       launch();
     });
 

@@ -34,10 +34,13 @@ const BOOT_OPTIONS = [
 export function makeSettingsPanel(prefs) {
   return function EvaSettingsPanel({ t }) {
     // 只订阅设置面板真正渲染的字段，避免额度/遥测等其他 prefs 变化带着整个面板重渲染
-    const [skin, bootMode, lineartOpacity, blueprintOpacity, scanlineOpacity, hudBlueprint, autoConfirm, voice, sfx, hudBattery, hudMagi, telemetryShowCache, telemetryShowQuota, hudBerserk] =
+    const [skin, bootMode, lclOrangeRei, lclOrangeShinji, lclOrangeMari, lineartOpacity, blueprintOpacity, scanlineOpacity, hudBlueprint, autoConfirm, voice, sfx, hudBattery, hudMagi, telemetryShowCache, telemetryShowQuota, hudBerserk] =
       useStorePick(prefs.store, (s) => [
         s.skin,
         s.bootMode,
+        s.lclOrangeRei,
+        s.lclOrangeShinji,
+        s.lclOrangeMari,
         s.lineartOpacity,
         s.blueprintOpacity,
         s.scanlineOpacity,
@@ -54,6 +57,9 @@ export function makeSettingsPanel(prefs) {
     const state = {
       skin,
       bootMode,
+      lclOrangeRei,
+      lclOrangeShinji,
+      lclOrangeMari,
       lineartOpacity,
       blueprintOpacity,
       scanlineOpacity,
@@ -68,6 +74,7 @@ export function makeSettingsPanel(prefs) {
       hudBerserk,
     };
     const isOff = state.skin === "off";
+    const allLclOrange = Boolean(state.lclOrangeRei && state.lclOrangeShinji && state.lclOrangeMari);
     const tr = (k, fb) => (t ? t(k) || fb : fb);
 
     return (
@@ -157,6 +164,46 @@ export function makeSettingsPanel(prefs) {
                 onClick={() => prefs.set("bootMode", opt.id)}
               >
                 {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* LCL 经典橙色注入（按角色独立开关） */}
+        <div className={`evsk-settings-row${isOff ? " is-dim" : ""}`}>
+          <div className="evsk-settings-row-text">
+            <div className="evsk-settings-label">{tr("settings.lclOrange", "LCL 橙色注入")}</div>
+            <div className="evsk-settings-desc">{tr("settings.lclOrange.desc", "02 明日香默认为橙色，可为其余角色分别开启经典 LCL 橙色注入")}</div>
+          </div>
+          <div className="evsk-seg-group">
+            <button
+              type="button"
+              disabled={isOff}
+              aria-pressed={allLclOrange}
+              className={`evsk-seg-btn evsk-seg-btn-lcl${allLclOrange ? " is-on" : ""}`}
+              onClick={() => {
+                const next = !allLclOrange;
+                const patch = { lclOrangeRei: next, lclOrangeShinji: next, lclOrangeMari: next };
+                if (typeof prefs.setMany === "function") prefs.setMany(patch);
+                else for (const [k, v] of Object.entries(patch)) prefs.set(k, v);
+              }}
+            >
+              全员
+            </button>
+            {[
+              ["lclOrangeRei", "00 绫波丽"],
+              ["lclOrangeShinji", "01 碇真嗣"],
+              ["lclOrangeMari", "08 真希波"],
+            ].map(([key, lab]) => (
+              <button
+                key={key}
+                type="button"
+                disabled={isOff}
+                aria-pressed={Boolean(state[key])}
+                className={`evsk-seg-btn evsk-seg-btn-lcl${state[key] ? " is-on" : ""}`}
+                onClick={() => prefs.set(key, !state[key])}
+              >
+                {lab}
               </button>
             ))}
           </div>

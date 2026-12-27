@@ -5,6 +5,8 @@
 //   Act 4 (13.3s–16.1s): 完整保留清晰塔吊/钢架/红网格/火星的 NERV 格纳库全彩底图 + 实时飘升火星粒子 + 确认后绝不再闪回 Act 3！
 //   Act 5 (16.15–20.0s): 剧场版压扁极粗明朝「X号機 起動」启动标题卡 + 光学扫屏揭幕
 
+import { resolveLclPalette } from "../shared/units.js";
+
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 const F_MINCHO = '"Unit02 Mincho","Noto Serif CJK JP","SimSun",serif';
@@ -256,9 +258,9 @@ function drawAct2CockpitBg(c, w, h, clarity, unit, images) {
 // ======================================================================
 // ACT 2 液面层：从 0% 底部一路注满至 100%+ 完全淹没全屏的「经典暖金橙汁 × 机体特征色」清透 2D 液面
 // ======================================================================
-export function drawAct2LclOverlay(c, w, h, fill, clarity, wallTime, unit) {
+export function drawAct2LclOverlay(c, w, h, fill, clarity, wallTime, unit, lclOrange = false) {
   if (fill <= 0.002 || clarity <= 0.005) return;
-  const p = unit.palette;
+  const p = resolveLclPalette(unit, lclOrange);
 
   // fill: 0 -> 1 驱动液面从视口底部 (h + 24) 一路漫至完全淹没视口顶部 (-0.10 * h)！
   const baseLevel = h + 24 - fill * (h * 1.12 + 24);

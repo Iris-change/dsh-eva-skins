@@ -107,7 +107,7 @@
         <div class="nav-item">DSH Token / Cache 投影核验</div>
       </div>
       <div class="side-foot">
-        <button type="button" class="evsk-sidebar-replay is-wide" onclick="location.href='./cinema.html?unit='+window._cur">
+        <button type="button" class="evsk-sidebar-replay is-wide" onclick="location.href='./cinema.html?unit='+window._cur+window._lclQuery()">
           ▶ REBOOT 开机动画
         </button>
         <div class="side-plate">
@@ -207,8 +207,8 @@ const balance   = await ctx.remote.account.getBalance(meta); // LIVE QUOTA (CNY/
       <div id="podUnits" class="evsk-pod-units"></div>
       <div class="evsk-pod-actions evsk-pod-actions-4">
         <button id="podBerserk" class="evsk-pod-act" type="button">⚡ 400%暴走</button>
-        <button class="evsk-pod-act" type="button" onclick="location.href='./cinema.html?unit='+window._cur">▶ 重播开机</button>
-        <button class="evsk-pod-act" type="button" onclick="location.href='./cinema.html?unit='+window._cur+'&mode=fast'">⏩ 4s极速</button>
+        <button class="evsk-pod-act" type="button" onclick="location.href='./cinema.html?unit='+window._cur+window._lclQuery()">▶ 重播开机</button>
+        <button class="evsk-pod-act" type="button" onclick="location.href='./cinema.html?unit='+window._cur+'&mode=fast'+window._lclQuery()">⏩ 4s极速</button>
         <button id="podAudio" class="evsk-pod-act is-audio-on" type="button">🔊 音效开</button>
       </div>
     </div>
@@ -226,6 +226,15 @@ const balance   = await ctx.remote.account.getBalance(meta); // LIVE QUOTA (CNY/
           <button type="button" class="evsk-pod-pill">4s</button>
           <button type="button" class="evsk-pod-pill">每日</button>
           <button type="button" class="evsk-pod-pill">关闭</button>
+        </div>
+      </div>
+      <div class="evsk-pod-mode-row">
+        <span title="按角色切换经典 LCL 橙色注入（02 明日香默认为橙色）">橙色注入</span>
+        <div class="evsk-pod-pills" id="lclPills">
+          <button type="button" data-lcl="all" class="evsk-pod-pill evsk-pod-pill-lcl">全员</button>
+          <button type="button" data-lcl="rei" class="evsk-pod-pill evsk-pod-pill-lcl">00</button>
+          <button type="button" data-lcl="shinji" class="evsk-pod-pill evsk-pod-pill-lcl">01</button>
+          <button type="button" data-lcl="mari" class="evsk-pod-pill evsk-pod-pill-lcl">08</button>
         </div>
       </div>
       <div class="evsk-pod-checks">
@@ -729,7 +738,30 @@ const balance   = await ctx.remote.account.getBalance(meta); // LIVE QUOTA (CNY/
       root.style.setProperty("--evsk-scanline-op", "0.36");
     });
 
+    const lclOrangeMap = { rei: false, shinji: false, mari: false };
+    window._lclQuery = () => (cur === "asuka" || lclOrangeMap[cur] ? "&lclOrange=1" : "");
+    function syncLclPills() {
+      const all = lclOrangeMap.rei && lclOrangeMap.shinji && lclOrangeMap.mari;
+      document.querySelectorAll("#lclPills [data-lcl]").forEach((b) => {
+        const k = b.dataset.lcl;
+        b.classList.toggle("is-on", k === "all" ? all : !!lclOrangeMap[k]);
+      });
+    }
+    document.querySelectorAll("#lclPills [data-lcl]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const k = b.dataset.lcl;
+        if (k === "all") {
+          const next = !(lclOrangeMap.rei && lclOrangeMap.shinji && lclOrangeMap.mari);
+          lclOrangeMap.rei = lclOrangeMap.shinji = lclOrangeMap.mari = next;
+        } else {
+          lclOrangeMap[k] = !lclOrangeMap[k];
+        }
+        syncLclPills();
+      }),
+    );
+
     applyUnit(cur);
+    syncLclPills();
   </script>
 </body>
 </html>

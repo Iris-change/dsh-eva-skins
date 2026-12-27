@@ -182,6 +182,7 @@ export function mountCinema(container, options = {}) {
   // 默认由用户在确认卡手动点击确认，触发 94.x% → 100.0% 跃升（可在设置里按需开启自动通过）
   const autoConfirm = options.autoConfirm === true;
   const autoConfirmSec = Number(options.autoConfirmSec ?? 3.0);
+  const lclOrange = options.lclOrange === true;
   const enableVoice = options.voice !== false && !fastMode;
   const enableSfx = options.sfx !== false;
   const assetBase = (options.assetBase || "/eva-skins-assets").replace(/\/+$/, "");
@@ -395,7 +396,7 @@ export function mountCinema(container, options = {}) {
   // 图层 z-order：背景底图(1) → 锐利双侧电子屏(2) → 0%→100% 全屏淹没 LCL 液面(3) → 3D 粒子光束(4) → 扫描纹(5) → 字幕(7) → 确认卡(8) → 控制条(10)
   root.append(canvas2d, wings.el, canvasLcl, canvas3d, scan, caption, authStage, controls);
 
-  const scene3d = createCinema3D(canvas3d, unit);
+  const scene3d = createCinema3D(canvas3d, unit, { lclOrange: lclOrange && unit.key !== "asuka" });
   const ctx2d = canvas2d.getContext("2d");
   const ctxLcl = canvasLcl.getContext("2d");
 
@@ -596,7 +597,7 @@ export function mountCinema(container, options = {}) {
     // Act 2 0%→100% 全屏淹没 LCL 液面层（在双侧电子屏之上、3D 光尘之下！）
     ctxLcl.clearRect(0, 0, viewW, viewH);
     if (state.lclFill > 0.002 && state.lclClear < 0.995) {
-      drawAct2LclOverlay(ctxLcl, viewW, viewH, state.lclFill, 1 - state.lclClear, state.wallTime, unit);
+      drawAct2LclOverlay(ctxLcl, viewW, viewH, state.lclFill, 1 - state.lclClear, state.wallTime, unit, lclOrange);
     }
 
     // Act 4 确认卡（在 11.45s「同期、確認。」开启，持续至进入 Act 5 标题卡前，确认后直冲 100.0% 绝不回闪同心圆！）

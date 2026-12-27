@@ -1033,6 +1033,13 @@ html[data-evsk-skin] [class*="logoRow"] [class*="brand"]:has(.evsk-brand-name) {
   color: #fff;
 }
 
+/* 经典 LCL 橙色注入点亮态：无论当前处于哪套机体色，都用标志性暖橙色明确提示已开启 */
+.evsk-pod-pill-lcl.is-on {
+  border-color: #f9b85c;
+  background: rgba(217, 106, 36, 0.34);
+  color: #fff3de;
+}
+
 .evsk-pod-checks {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1240,6 +1247,12 @@ html[data-evsk-skin] [class*="logoRow"] [class*="brand"]:has(.evsk-brand-name) {
 .evsk-seg-btn.is-on {
   border-color: var(--evsk-marking, #f27228);
   background: color-mix(in srgb, var(--evsk-accent, #c8282e) 28%, transparent);
+}
+
+.evsk-seg-btn-lcl.is-on {
+  border-color: #f9b85c;
+  background: rgba(217, 106, 36, 0.32);
+  color: #fff3de;
 }
 
 .evsk-switch {

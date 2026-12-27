@@ -2,6 +2,7 @@
 // 已移除旋转线框六边形隧道与浮空神经波形线，背景回归原版克制大气的深度空间。
 
 import * as THREE from "three";
+import { resolveLclPalette } from "../shared/units.js";
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
@@ -51,8 +52,9 @@ function createSoftShaftTexture() {
   return tex;
 }
 
-export function createCinema3D(canvas, unit) {
+export function createCinema3D(canvas, unit, { lclOrange = false } = {}) {
   const pal = unit.palette;
+  const lclPal = resolveLclPalette(unit, lclOrange);
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({
@@ -76,9 +78,9 @@ export function createCinema3D(canvas, unit) {
   const camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 100);
   camera.position.set(0, 0, 10);
 
-  const cLclTop = new THREE.Color(pal.lclTop);
+  const cLclTop = new THREE.Color(lclPal.lclTop);
   const cMarking = new THREE.Color(pal.marking);
-  const cAccent = new THREE.Color(pal.accentHot);
+  const cAccent = new THREE.Color(lclOrange ? lclPal.lclJuice : pal.accentHot);
 
   const disposables = [];
   const track = (obj) => {

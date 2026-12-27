@@ -18,6 +18,9 @@ export const DEFAULTS = Object.freeze({
   skin: DEFAULT_SKIN,
   bootMode: "full",
   autoConfirm: false,
+  lclOrangeRei: false,
+  lclOrangeShinji: false,
+  lclOrangeMari: false,
   voice: true,
   sfx: true,
   lineartOpacity: 24,
@@ -57,6 +60,9 @@ export function sanitizePrefs(raw, fallback = DEFAULTS) {
   }
   for (const bKey of [
     "autoConfirm",
+    "lclOrangeRei",
+    "lclOrangeShinji",
+    "lclOrangeMari",
     "voice",
     "sfx",
     "hudBattery",
@@ -156,6 +162,21 @@ export function createPrefs(ctx) {
     console.warn("[dsh-eva-skins] configForms unavailable, using localStorage fallback", err);
   }
 
+  // ── 宿主配置写合并 ──
+  // 滑块每帧都会调 prefs.set；若每次都 await form.set（IPC + 落盘 + 宿主设置页重渲染），
+  // 拖动必然一顿一顿。这里把连续型参数合并成 180ms 一次的批量写。
+  // 离散操作也统一挪出点击任务：视觉状态由本地 store 同步生效，
+  // 宿主写放到下一轮任务，点击帧不再承担宿主配置面板的重渲染；
+  // 开机节奏常被连续点选对比，额外用 160ms 窗口合并成一次写。
+  const COALESCE_KEYS = new Set(["lineartOpacity", "blueprintOpacity", "scanlineOpacity", "quotaBudget"]);
+  const DEFERRED_KEYS = new Set(["bootMode"]);
+  const DEFERRED_MS = 160;
+  const pendingWrites = new Map();
+  const inFlightWrites = new Map();
+  let writeSeq = 0;
+  let writeTimer = 0;
+  let writeChain = Promise.resolve();
+
   const syncFromHost = () => {
     if (!form) return;
     const snap = form.getSnapshot?.();
@@ -171,22 +192,13 @@ export function createPrefs(ctx) {
         scheduleWrite(0);
       }
     }
+    // 批量写入期间，宿主每完成一个字段就会推送中间快照；
+    // 保留在途与排队中的乐观写入值，避免「全员」等批量按钮出现逐个点亮/熄灭的闪烁。
+    for (const [field, entry] of inFlightWrites) values[field] = entry.value;
+    for (const [field, value] of pendingWrites) values[field] = value;
     writeHint(values);
     store.set({ ...values, loaded: true, writable: snap.writable === true });
   };
-
-  // ── 宿主配置写合并 ──
-  // 滑块每帧都会调 prefs.set；若每次都 await form.set（IPC + 落盘 + 宿主设置页重渲染），
-  // 拖动必然一顿一顿。这里把连续型参数合并成 180ms 一次的批量写。
-  // 离散操作也统一挪出点击任务：视觉状态由本地 store 同步生效，
-  // 宿主写放到下一轮任务，点击帧不再承担宿主配置面板的重渲染；
-  // 开机节奏常被连续点选对比，额外用 160ms 窗口合并成一次写。
-  const COALESCE_KEYS = new Set(["lineartOpacity", "blueprintOpacity", "scanlineOpacity", "quotaBudget"]);
-  const DEFERRED_KEYS = new Set(["bootMode"]);
-  const DEFERRED_MS = 160;
-  const pendingWrites = new Map();
-  let writeTimer = 0;
-  let writeChain = Promise.resolve();
 
   const flushWrites = () => {
     if (writeTimer) {
@@ -194,16 +206,27 @@ export function createPrefs(ctx) {
       writeTimer = 0;
     }
     if (!form || pendingWrites.size === 0) return writeChain;
-    const batch = [...pendingWrites.entries()];
+    const batch = [...pendingWrites.entries()].map(([field, value]) => {
+      const seq = ++writeSeq;
+      inFlightWrites.set(field, { value, seq });
+      return [field, value, seq];
+    });
     pendingWrites.clear();
     writeChain = writeChain.then(async () => {
-      for (const [field, value] of batch) {
+      for (const [field, value, seq] of batch) {
         try {
           const ok = await form.set(field, value);
           if (ok === false) console.warn("[dsh-eva-skins] configForms rejected", field);
         } catch (err) {
           console.warn("[dsh-eva-skins] configForms write failed", err);
+        } finally {
+          if (inFlightWrites.get(field)?.seq === seq) {
+            inFlightWrites.delete(field);
+          }
         }
+      }
+      if (inFlightWrites.size === 0 && pendingWrites.size === 0) {
+        syncFromHost();
       }
     });
     return writeChain;
@@ -233,6 +256,19 @@ export function createPrefs(ctx) {
     if (COALESCE_KEYS.has(field)) return queueWrite(field, nextAll[field]);
     pendingWrites.set(field, nextAll[field]);
     scheduleWrite(DEFERRED_KEYS.has(field) ? DEFERRED_MS : 0);
+    return writeChain;
+  };
+
+  const applySetMany = async (patch) => {
+    if (!patch || typeof patch !== "object") return false;
+    const keys = Object.keys(patch).filter((k) => k in DEFAULTS);
+    if (keys.length === 0) return false;
+    const nextAll = sanitizePrefs({ ...store.get(), ...patch });
+    store.set(nextAll);
+    writeHint(nextAll);
+    if (!form) return true;
+    for (const k of keys) pendingWrites.set(k, nextAll[k]);
+    scheduleWrite(0);
     return writeChain;
   };
 
@@ -276,17 +312,19 @@ export function createPrefs(ctx) {
     get: () => store.get(),
     subscribe: store.subscribe,
     set: applySet,
+    // 批量原子写入：单帧同步更新本地 store，避免多字段写宿主期间出现逐个闪烁
+    setMany: applySetMany,
     // 连续型参数（滑块）用节流写入，避免拖动时每帧都重渲染整棵面板
     setThrottled,
     // 指针抬起 / 关闭浮窗时强制把合并中的写请求落盘
     flush: flushWrites,
     async resetVisuals() {
-      await Promise.all([
-        applySet("lineartOpacity", DEFAULTS.lineartOpacity),
-        applySet("blueprintOpacity", DEFAULTS.blueprintOpacity),
-        applySet("scanlineOpacity", DEFAULTS.scanlineOpacity),
-        applySet("manualBerserk", false),
-      ]);
+      await applySetMany({
+        lineartOpacity: DEFAULTS.lineartOpacity,
+        blueprintOpacity: DEFAULTS.blueprintOpacity,
+        scanlineOpacity: DEFAULTS.scanlineOpacity,
+        manualBerserk: false,
+      });
       await flushWrites();
     },
   };
