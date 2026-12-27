@@ -1,14 +1,14 @@
-DeepSeek Harness · EVA 皮肤合集 v3.0.3（四套）
+DeepSeek Harness · EVA 皮肤合集 v3.0.4（四套）
 ========================================
 二号机 · 零号机 · 初号机 · 八号机
 
-适用于 DSH Desktop 0.3，请使用桌面版随附的 dsh 命令管理 desktop profile。
+适用于 DSH Desktop 0.3 / 0.4，请使用桌面版随附的 dsh 命令管理 desktop profile。
 
 【最快的装法（推荐）· 不用解压】
 如果已用 ZIP 或本地目录安装，切换到 npm 前先备份原目录，pnpm 可能会清空它。
 彻底退出 DSH 后，在终端执行以下命令。
 
-    dsh plugin --profile desktop add dsh-eva-skins@3.0.3
+    dsh plugin --profile desktop add dsh-eva-skins@3.0.4
 
 安装成功后重新打开 DSH。
 
@@ -44,14 +44,14 @@ v3.0 采用原创 3D + 2D 四幕开机序列，支持四档节奏：完整 / 4s 
 改完同样要彻底退出 DSH 再打开。
 
 【版本选择与回退】
-  3.0.3 使用新装甲输入框并支持按角色切换经典 LCL 橙色注入。3.0.1 保留旧版简约输入框。两版均适用于 DSH 0.3。
-  2.1.7 保留经典界面，支持 DSH 0.2.x 以及 DSH 0.3.0-rc.4 起的 0.3.x。
+  3.0.4 适配 DSH 0.3 / 0.4，使用新装甲输入框并支持按角色切换经典 LCL 橙色注入。
+  3.0.1 保留旧版简约输入框（仅 DSH 0.3）。2.1.7 保留经典界面（仅 DSH 0.2.x / 0.3.x）。
   每个 profile 只保留一个版本。各版本均可在下方地址下载。
   https://github.com/Iris-change/dsh-eva-skins/releases
 
 【切换版本（npm）】先彻底退出 DSH，再用 DSH 桌面版自带的 dsh 命令执行：
 
-    最新版    dsh plugin --profile desktop add dsh-eva-skins@3.0.3
+    最新版    dsh plugin --profile desktop add dsh-eva-skins@3.0.4
     原输入框  dsh plugin --profile desktop add dsh-eva-skins@3.0.1
     经典版    dsh plugin --profile desktop add dsh-eva-skins@2.1.7
 

@@ -9,13 +9,14 @@ import { compileClient } from "./load-client.mjs";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
 
-test("manifest targets DSH 0.3 and matches the lockfile", async () => {
+test("manifest targets DSH 0.3/0.4 and matches the lockfile", async () => {
   const lock = JSON.parse(await readFile(join(root, "package-lock.json"), "utf8"));
   assert.equal(lock.version, manifest.version);
-  for (const key of ["version", "engines", "peerDependencies", "peerDependenciesMeta"]) {
+  for (const key of ["version", "engines", "dependencies", "peerDependencies", "peerDependenciesMeta"]) {
     assert.deepEqual(lock.packages[""][key], manifest[key]);
   }
-  assert.equal(manifest.engines.dsh, "^0.3.0-rc.3");
+  assert.equal(manifest.engines.dsh, "^0.3.0-rc.3 || ^0.4.0-rc.1");
+  assert.equal(manifest.dependencies["@deepseek-ai/schemastery"], "^3.18.5");
   for (const name of ["react", "react-dom"]) {
     assert.equal(manifest.peerDependencies[name], "^19.3.1");
     assert.equal(manifest.peerDependenciesMeta[name].optional, true);

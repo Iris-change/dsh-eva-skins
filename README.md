@@ -1,10 +1,10 @@
-# DSH EVA 皮肤合集 v3.0.3（二号机 / 零号机 / 初号机 / 八号机）
+# DSH EVA 皮肤合集 v3.0.4（二号机 / 零号机 / 初号机 / 八号机）
 
 为 DeepSeek Harness 桌面客户端提供四套深色 NERV 机体主题、四幕开机动画、顶栏 MAGI 遥测与活动限界电池。点输入框下方的胶囊即可切换主题、调整参数或恢复默认外观。
 
-**v3.0.3 新增按角色经典 LCL 橙色注入开关**：在胶囊「战术微调」或 DSH「设置 → 通用」中可为 `00` 零号机 / `01` 初号机 / `08` 八号机分别开启经典橙色 LCL 注入，或点「全员」一键切换（`02` 明日香默认为橙色）；同时延续 v3.0.2 的 **MAGI 战术输入终端**（点击左侧机体装甲或右上角编号钢印即可选择驾驶员，切换时保留草稿）。
+**v3.0.4 适配 DeepSeek Harness 0.4（兼容 DSH 0.3 / 0.4）**：扩展 `engines.dsh` 至 `^0.3.0-rc.3 || ^0.4.0-rc.1`，兼容 Cordis 4.3 关联服务键 `remote:account` 与 `@deepseek-ai/schemastery` 3.21+，并补齐 0.4 侧栏色阶 token；完整保留 v3.0.3 的**按角色经典 LCL 橙色注入开关**与 v3.0.2 的 **MAGI 战术输入终端**。
 
-[下载 Windows 版](https://github.com/Iris-change/dsh-eva-skins/releases/download/v3.0.3/dsh-eva-skins-3.0.3.zip) · [下载 macOS 版](https://github.com/Iris-change/dsh-eva-skins/releases/download/v3.0.3/dsh-eva-skins-3.0.3-mac.zip) · [npm](https://www.npmjs.com/package/dsh-eva-skins/v/3.0.3) · [版本记录](https://github.com/Iris-change/dsh-eva-skins/blob/v3.0.3/CHANGELOG.md)
+[下载 Windows 版](https://github.com/Iris-change/dsh-eva-skins/releases/download/v3.0.4/dsh-eva-skins-3.0.4.zip) · [下载 macOS 版](https://github.com/Iris-change/dsh-eva-skins/releases/download/v3.0.4/dsh-eva-skins-3.0.4-mac.zip) · [npm](https://www.npmjs.com/package/dsh-eva-skins/v/3.0.4) · [版本记录](https://github.com/Iris-change/dsh-eva-skins/blob/v3.0.4/CHANGELOG.md)
 
 ---
 
@@ -12,11 +12,11 @@
 
 | 版本与下载 | 适合谁 | DSH 兼容范围（`engines.dsh`） |
 | --- | --- | --- |
-| [3.0.3 最新版](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v3.0.3) | 新装甲输入框 + 按角色经典 LCL 橙色注入 + 三标签控制台与顶栏遥测 | `^0.3.0-rc.3` |
-| [3.0.1 原输入框版](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v3.0.1) | 恢复旧版简约输入框，保留 3.x 控制台与开机动画 | `^0.3.0-rc.3` |
-| [2.1.7 经典版](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v2.1.7) | 使用 DSH 0.2.x 或偏好经典界面与开机动画 | `>=0.2.0-rc.1 <0.3.0-0 \|\| >=0.3.0-rc.4 <0.4.0-0` |
+| [3.0.4 最新版](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v3.0.4) | 适配 DSH 0.3 / 0.4 + 新装甲输入框 + 按角色经典 LCL 橙色注入 + 三标签控制台与顶栏遥测 | `^0.3.0-rc.3 \|\| ^0.4.0-rc.1` |
+| [3.0.1 原输入框版](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v3.0.1) | DSH 0.3 用户恢复旧版简约输入框，保留 3.x 控制台与开机动画 | `^0.3.0-rc.3` |
+| [2.1.7 经典版](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v2.1.7) | 使用 DSH 0.2.x / 0.3.x 且偏好经典界面与开机动画 | `>=0.2.0-rc.1 <0.3.0-0 \|\| >=0.3.0-rc.4 <0.4.0-0` |
 
-三个版本共用 npm 包名 `dsh-eva-skins`，同一个 profile 只保留一个版本。`2.1.6` 及更早版本不支持 DSH 0.3。
+三个版本共用 npm 包名 `dsh-eva-skins`，同一个 profile 只保留一个版本。DSH 0.4 请使用 `3.0.4` 及以上版本；`2.1.6` 及更早版本不支持 DSH 0.3 / 0.4。
 
 > [!WARNING]
 > **用 ZIP 或本地目录安装过？切换到 npm 前先备份原目录。** 在 Windows 的 DSH 0.3.0-rc.5 和随附的 pnpm 11.28.5 上实测，从 `link:` 切到 npm 版本号安装可能清空原目录，即使先执行过 `remove`。建议继续用 ZIP 在独立目录间切换，尤其要保护本地源码。
@@ -27,12 +27,12 @@
 
 ```bash
 # 安装或升级到最新版
-dsh plugin --profile desktop add dsh-eva-skins@3.0.3
+dsh plugin --profile desktop add dsh-eva-skins@3.0.4
 
-# 恢复旧版简约输入框
+# 恢复旧版简约输入框（仅 DSH 0.3）
 dsh plugin --profile desktop add dsh-eva-skins@3.0.1
 
-# 回退经典版
+# 回退经典版（仅 DSH 0.2 / 0.3）
 dsh plugin --profile desktop add dsh-eva-skins@2.1.7
 ```
 
@@ -42,7 +42,7 @@ dsh plugin --profile desktop add dsh-eva-skins@2.1.7
 
 ### 切换版本（ZIP）
 
-1. 从上表下载目标版本的 ZIP，**单独解压到自己的目录**（如 `dsh-eva-skins-3.0.3/`）。不要覆盖旧版目录。
+1. 从上表下载目标版本的 ZIP，**单独解压到自己的目录**（如 `dsh-eva-skins-3.0.4/`）。不要覆盖旧版目录。
 2. 彻底退出 DSH，在目标版本目录里运行 `一键安装.cmd`（macOS：`bash install-mac.command`）。
 3. ZIP 安装在 profile 里记录的是指向该目录的 `link:`。**正在使用的那个目录不要删除或移动**；切换到另一版本并确认正常后，才可以删除不再使用的旧目录。
 4. 重新打开 DSH。
@@ -63,7 +63,7 @@ dsh plugin --profile desktop add dsh-eva-skins@2.1.7
   - 顶栏常驻紧凑遥测胶囊 `[◈◈◈ MAGI 42.6% · HIT 86% · ¥33.40 ▾]`，点击展开五大遥测模块；
   - **上下文占用 · MAGI**：直读 DSH `contextPressure` 与 `contextBreakdown`（系统提示 / 工具定义 / 对话历史三段占比），支持 `CTX%` / `SYNC%` 一键切换，75% 提示 `/compact` 压缩，70% 警戒 / 90% 临界自动变色；
   - **缓存命中率 · LCL 循环**：直读 `tokenUsage` 四桶互斥数据，展示会话平均命中率、本轮命中率以及按模型单价表计算的等效节省 Token 与费用；
-  - **剩余额度 · 活动限界**：可选注入官方 `remote.account` 与 `accountUi`，登录时直读实时钱包与赠金余额（标注 `LIVE QUOTA`）；未登录或使用第三方 API 时诚实降级为 `LOCAL BUDGET` 本地预算模式（预算为 0 时诚实隐藏百分比，绝不虚构额度）；
+  - **剩余额度 · 活动限界**：可选注入官方 `remote:account`（兼容 0.3 `remote.account`）与 `accountUi`，登录时直读实时钱包与赠金余额（标注 `LIVE QUOTA`）；未登录或使用第三方 API 时诚实降级为 `LOCAL BUDGET` 本地预算模式（预算为 0 时诚实隐藏百分比，绝不虚构额度）；
   - **跨会话本地账本 & 作战履历**：按本地日期与月份分桶、采用单调水位差值去重，支持本会话 / 今日 / 本月切换、导出 JSON、二次确认清零，以及近 12 轮堆叠柱状波动微图与模型调用分布。
 - **对话台左下角三标签胶囊浮窗**：1 秒直达「机体与模式」「资源与额度」「战术微调」，并与 DSH 原生「设置 → 通用」双向实时持久化同步。
 - **共享资源**：四套皮肤通过 `/eva-skins-assets` 加载同一套资源，支持认证和协商缓存。
@@ -98,7 +98,7 @@ dsh plugin --profile desktop add dsh-eva-skins@2.1.7
 
 ## 一、安装
 
-3.0.3 面向 DSH Desktop 0.3，声明兼容范围为 `^0.3.0-rc.3`，使用宿主提供的 React 和 React DOM `^19.3.1`。DSH 0.2 用户请使用经典版 `2.1.7`。管理 `desktop` profile 请使用桌面版随附的 `dsh` 命令。
+3.0.4 面向 DSH Desktop 0.3 / 0.4，声明兼容范围为 `^0.3.0-rc.3 || ^0.4.0-rc.1`，使用宿主提供的 React 和 React DOM `^19.3.1`。DSH 0.2 用户请使用经典版 `2.1.7`。管理 `desktop` profile 请使用桌面版随附的 `dsh` 命令。
 
 > ⚠️ **防冲突提醒**：若本机此前安装并启用了另一款 EVA 主题插件（如 `dsh-theme-eva`），请先在 DSH「设置 → 插件」或 `~/.dsh/profiles/desktop/cordis.patch.yml` 中禁用其中一个，**避免两套 EVA 主题同时开启造成样式叠加**。
 
@@ -108,8 +108,8 @@ dsh plugin --profile desktop add dsh-eva-skins@2.1.7
 
 | 平台 | 文件 | 装法 |
 | --- | --- | --- |
-| Windows | `dsh-eva-skins-3.0.3.zip` | 解压到独立目录后**双击 `一键安装.cmd`** |
-| macOS | `dsh-eva-skins-3.0.3-mac.zip` | 解压到独立目录后终端执行 `bash install-mac.command` |
+| Windows | `dsh-eva-skins-3.0.4.zip` | 解压到独立目录后**双击 `一键安装.cmd`** |
+| macOS | `dsh-eva-skins-3.0.4-mac.zip` | 解压到独立目录后终端执行 `bash install-mac.command` |
 
 ZIP 内已附带 Host 运行所需的 `@deepseek-ai/schemastery` 及其依赖（`node_modules/`），请整体保留解压目录。
 
@@ -129,7 +129,7 @@ dsh plugin --profile desktop add ./dsh-eva-skins
 ### 方式 C：npm
 
 ```bash
-dsh plugin --profile desktop add dsh-eva-skins@3.0.3
+dsh plugin --profile desktop add dsh-eva-skins@3.0.4
 ```
 
 装完同样需要**彻底退出 DSH 再重新打开**。
@@ -141,9 +141,9 @@ dsh plugin --profile desktop add dsh-eva-skins@3.0.3
 ⚠️ 注意：**不带版本号的 `add` 不会覆盖已锁定的旧版本**。升级或回退时请显式指定版本号：
 
 ```bash
-dsh plugin --profile desktop add dsh-eva-skins@3.0.3   # 最新版
-dsh plugin --profile desktop add dsh-eva-skins@3.0.1   # 原输入框版
-dsh plugin --profile desktop add dsh-eva-skins@2.1.7   # 经典版
+dsh plugin --profile desktop add dsh-eva-skins@3.0.4   # 最新版（DSH 0.3 / 0.4）
+dsh plugin --profile desktop add dsh-eva-skins@3.0.1   # 原输入框版（仅 DSH 0.3）
+dsh plugin --profile desktop add dsh-eva-skins@2.1.7   # 经典版（仅 DSH 0.2 / 0.3）
 ```
 
 改完后同样需要**彻底退出 DSH 再重新打开**。

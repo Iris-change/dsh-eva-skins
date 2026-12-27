@@ -11,7 +11,13 @@ const MIN_AUTO_REFRESH_MS = 30_000;
 export function installAccountBridge(ctx) {
   if (!ctx?.inject) return;
 
-  ctx.inject(["remote", "remote.account", "remoteAccess", "accountUi"], (actx) => {
+  // DSH 0.4 (Cordis 4.3+) 将关联服务键改为冒号 `remote:account`；DSH 0.3 使用旧点号 `remote.account`。
+  // 两者都声明并通过单一持有者守卫去重：0.4 下即使 P19 兼容层同时触发两条 inject 也只挂载一次。
+  let activeOwner = null;
+
+  const mountBridge = (ownerKey) => (actx) => {
+    if (activeOwner !== null) return;
+    activeOwner = ownerKey;
     let disposed = false;
     let hasAccess = false;
     let generation = 0;
@@ -111,6 +117,7 @@ export function installAccountBridge(ctx) {
       return () => {
         releaseAccess();
         disposed = true;
+        if (activeOwner === ownerKey) activeOwner = null;
         registerAccountRefreshHandler(null);
       };
     }, "dsh-eva-skins: account refresh handler");
@@ -144,5 +151,8 @@ export function installAccountBridge(ctx) {
       void fetchBalance(true, actx.accountUi.getSnapshot(), true);
       return releaseAccess;
     });
-  });
+  };
+
+  ctx.inject(["remote", "remote:account", "remoteAccess", "accountUi"], mountBridge("remote:account"));
+  ctx.inject(["remote", "remote.account", "remoteAccess", "accountUi"], mountBridge("remote.account"));
 }

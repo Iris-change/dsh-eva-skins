@@ -1,4 +1,4 @@
-DeepSeek Harness · EVA 皮肤合集 v3.0.3（macOS）
+DeepSeek Harness · EVA 皮肤合集 v3.0.4（macOS）
 
 1. 解压到单独的文件夹（附带运行所需的 node_modules，请整体保留），终端里执行：  bash install-mac.command
 2. 出现安装完成后，Cmd+Q 彻底退出 DeepSeek Harness
@@ -10,16 +10,16 @@ DeepSeek Harness · EVA 皮肤合集 v3.0.3（macOS）
 卸载：  bash uninstall-mac.command
 
 版本选择与回退
-   3.0.3 使用新装甲输入框并支持按角色切换经典 LCL 橙色注入，3.0.1 保留旧版简约输入框。两版均适用于 DSH 0.3。
-   2.1.7 保留经典界面，支持 DSH 0.2.x 与 DSH 0.3.0-rc.4 起的 0.3.x。
+   3.0.4 适配 DSH 0.3 / 0.4，使用新装甲输入框并支持按角色切换经典 LCL 橙色注入。
+   3.0.1 保留旧版简约输入框（仅 DSH 0.3）。2.1.7 保留经典界面（仅 DSH 0.2.x / 0.3.x）。
    https://github.com/Iris-change/dsh-eva-skins/releases
    每个 ZIP 解压到独立文件夹。先 Cmd+Q 退出 DSH，再运行目标版本的安装脚本。保留正在使用的文件夹。
    从 ZIP 切到 npm 前请先备份原目录，pnpm 可能会清空它。
 
 使用 DSH 自带的 dsh 命令，先 Cmd+Q 退出 DSH，只执行目标版本对应的一条。
-   dsh plugin --profile desktop add dsh-eva-skins@3.0.3   # 最新版
-   dsh plugin --profile desktop add dsh-eva-skins@3.0.1   # 原输入框版
-   dsh plugin --profile desktop add dsh-eva-skins@2.1.7   # 经典版
+   dsh plugin --profile desktop add dsh-eva-skins@3.0.4   # 最新版（DSH 0.3 / 0.4）
+   dsh plugin --profile desktop add dsh-eva-skins@3.0.1   # 原输入框版（仅 DSH 0.3）
+   dsh plugin --profile desktop add dsh-eva-skins@2.1.7   # 经典版（仅 DSH 0.2 / 0.3）
    自带命令位置：/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh
 切换版本保留当前机体或关闭状态。3.x 独有设置在经典版不起作用。不要清空整个 profile。
 注意：macOS 脚本只做过语法检查，尚未在 Mac 真机验证。

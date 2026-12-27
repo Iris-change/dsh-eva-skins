@@ -36,7 +36,7 @@ Windows / macOS ZIP 安装包额外在 `node_modules/` 中附带 Host 运行依�
 
 | 组件 | 文件位置（仅 ZIP） | 授权协议 |
 | --- | --- | --- |
-| **@deepseek-ai/schemastery** (`~3.18.5`) | `node_modules/@deepseek-ai/schemastery/` | MIT |
+| **@deepseek-ai/schemastery** (`^3.18.5`) | `node_modules/@deepseek-ai/schemastery/` | MIT |
 | **@deepseek-ai/cosmokit** | `node_modules/@deepseek-ai/cosmokit/` | MIT |
 | **@standard-schema/spec** | `node_modules/@standard-schema/spec/` | MIT |
 

@@ -142,3 +142,46 @@ test("权限撤销和卸载均使请求失效，重新授权后可刷新", async
   assert.equal(b.account(), final);
   assert.equal(final.refreshing, false);
 });
+
+for (const mode of ["colon-only", "dot-only", "p19-both"]) {
+  test(`账户桥接兼容 Cordis 关联键形态（${mode}）且不重复挂载`, async () => {
+    const { installAccountBridge, telemetryStore, triggerAccountRefresh } = load({ React: {} });
+    const cleanups = [];
+    const requests = [];
+    const injectedKeys = [];
+    const signedIn = { view: { status: "credential-stored" } };
+    const makeActx = () => ({
+      effect: (fn) => cleanups.push(fn()),
+      on: () => () => {},
+      accountUi: { getSnapshot: () => signedIn, clientMetadata: () => ({}) },
+      remoteAccess: { whenAccess: (_, fn) => fn() },
+      remote: {
+        account: {
+          getBalance() {
+            const req = Promise.withResolvers();
+            requests.push(req);
+            return req.promise;
+          },
+        },
+      },
+    });
+    installAccountBridge({
+      inject(keys, start) {
+        injectedKeys.push(keys);
+        const hasColon = keys.includes("remote:account");
+        const hasDot = keys.includes("remote.account");
+        if (mode === "colon-only" && hasColon) start(makeActx());
+        else if (mode === "dot-only" && hasDot) start(makeActx());
+        else if (mode === "p19-both") start(makeActx());
+      },
+    });
+    assert.ok(injectedKeys.some((k) => k.includes("remote:account")));
+    assert.ok(injectedKeys.some((k) => k.includes("remote.account")));
+    assert.equal(requests.length, 1);
+    requests[0].resolve(ready(66));
+    await triggerAccountRefresh();
+    assert.equal(telemetryStore.get().account.status, "ready");
+    assert.equal(telemetryStore.get().account.wallets[0].balance, 66);
+    cleanups.reverse().forEach((fn) => fn?.());
+  });
+}

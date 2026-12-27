@@ -248,6 +248,8 @@ export function buildThemeTokens(unit) {
     "--dsw-alias-state-warn-secondary": p.amber,
     // 具体组件表面
     "--dsw-specific-sidebar-fill": p.sidebar,
+    "--dsw-specific-sidebar-wash-top": mix(p.accent, 8),
+    "--dsw-specific-sidebar-wash-bottom": mix(p.marking, 7),
     "--dsw-specific-sidebar-nav-item-active": mix(p.accent, 24),
     "--dsw-specific-sidebar-nav-item-active-accent": p.marking,
     "--dsw-specific-bubble": p.layer2,
