@@ -1,17 +1,16 @@
-DeepSeek Harness · EVA 皮肤合集 v3.0.1（四套）
+DeepSeek Harness · EVA 皮肤合集 v3.0.2（四套）
 ========================================
 二号机 · 零号机 · 初号机 · 八号机
 
 适用于 DSH Desktop 0.3，请使用桌面版随附的 dsh 命令管理 desktop profile。
 
 【最快的装法（推荐）· 不用解压】
-在 DSH 里让它执行，或自己开终端跑：
+如果已用 ZIP 或本地目录安装，切换到 npm 前先备份原目录，pnpm 可能会清空它。
+彻底退出 DSH 后，在终端执行以下命令。
 
-    dsh plugin --profile desktop add dsh-eva-skins@3.0.1
+    dsh plugin --profile desktop add dsh-eva-skins@3.0.2
 
-装完「彻底退出」DSH 再打开。
-（DSH 没法重启它自己，最后这一步必须你手动做：
- 任务栏图标右键退出，或任务管理器结束 DeepSeek Harness.exe）
+安装成功后重新打开 DSH。
 
 ⚠ 防冲突提醒：若之前装过 `dsh-theme-eva`，请勿与 `dsh-eva-skins` 同时开启。
 
@@ -23,6 +22,7 @@ DeepSeek Harness · EVA 皮肤合集 v3.0.1（四套）
 3. 看到「装好了」后，彻底退出 DSH 再打开。
 
 【怎么算装好了】
+启用皮肤后，输入框上方出现 MAGI 铭牌。点击左侧机体装甲或右侧编号钢印即可选择驾驶员。
 1. 输入框左下角出现  ● UNIT-02 ▾  三标签胶囊控制台，点开可切换：
    - 机体与模式：默认主题 / 二号机(深绯炽橙) / 零号机(深海战术蓝) / 初号机(深紫生物绿) / 八号机(深莓霓虹粉) + 400% 暴走 / 重播开机 / 4s 极速 / 音效开关
    - 资源与额度：NERV 作战资源遥测驾驶舱（上下文三段占比 / LCL 缓存命中 / 官方实时余额或本地预算 / 会话与日月账本）
@@ -43,17 +43,19 @@ v3.0 采用原创 3D + 2D 四幕开机序列，支持四档节奏：完整 / 4s 
 注意：不带版本号的 add 不会升级，会保持原来的版本。
 改完同样要彻底退出 DSH 再打开。
 
-【经典版 2.1.7 与重构版 3.0.1 怎么选】
-  经典版 2.1.7：2.x 原版界面，支持 DSH 0.2.x 以及 DSH 0.3.0-rc.4 起的 0.3.x。
-  重构版 3.0.1：三标签控制台、MAGI 遥测、电池仪表、新开机动画，仅支持 DSH 0.3（^0.3.0-rc.3）。
-  两者是同一个插件的不同版本，同时只能装一个。2.1.6 及更早版本不支持 DSH 0.3，不要用来回退。
+【版本选择与回退】
+  3.0.2 使用新装甲输入框。3.0.1 保留上一版输入框。两版均适用于 DSH 0.3。
+  2.1.7 保留经典界面，支持 DSH 0.2.x 以及 DSH 0.3.0-rc.4 起的 0.3.x。
+  每个 profile 只保留一个版本。三个版本均可在下方地址下载。
+  https://github.com/Iris-change/dsh-eva-skins/releases
 
 【切换版本（npm）】先彻底退出 DSH，再用 DSH 桌面版自带的 dsh 命令执行：
 
-    回退经典版：dsh plugin --profile desktop add dsh-eva-skins@2.1.7
-    升级重构版：dsh plugin --profile desktop add dsh-eva-skins@3.0.1
+    最新版    dsh plugin --profile desktop add dsh-eva-skins@3.0.2
+    上一版    dsh plugin --profile desktop add dsh-eva-skins@3.0.1
+    经典版    dsh plugin --profile desktop add dsh-eva-skins@2.1.7
 
-  一定要写版本号。不带版本号的 add 不会切换已装的版本。
+  只执行目标版本对应的一条。一定要写版本号。不带版本号的 add 不会切换已装的版本。
   Windows 自带命令位置：%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd
 
 【切换版本（zip）】
@@ -66,8 +68,8 @@ v3.0 采用原创 3D + 2D 四幕开机序列，支持四档节奏：完整 / 4s 
     请先把该文件夹复制备份，或者继续用 zip 方式切换版本（zip 之间切换不会删除文件）。
 
 【设置会不会丢】
-  当前选的机体、是否关闭皮肤，两个版本之间会保留；从经典版再升级到 3.0.1 时，以经典版里最后选的机体为准。
-  3.0.1 独有的设置（开机节奏、透明度、HUD 开关、预算等）经典版里不起作用，升级回 3.0.1 后沿用原来的值。
+  切换版本时保留当前机体或关闭状态。从经典版升级时，以经典版里最后的选择为准。
+  3.x 独有的设置（开机节奏、透明度、HUD 开关、预算等）在经典版里不起作用，升级回 3.x 后沿用原来的值。
   切换版本不需要、也不要清空整个 profile。
 
 【快捷键】

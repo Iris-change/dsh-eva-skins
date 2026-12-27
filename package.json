@@ -1,6 +1,6 @@
 {
   "name": "dsh-eva-skins",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "Four EVA pilot skins (UNIT-02 Asuka / UNIT-00 Rei / UNIT-01 Shinji / UNIT-08 Mari) for DeepSeek Harness: original 3D+2D boot cinematic, NERV HQ tactical HUD, and composer capsule command pod.",
   "type": "module",
   "main": "./lib/index.js",

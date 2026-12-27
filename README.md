@@ -1,30 +1,35 @@
-# DSH EVA 皮肤合集 v3.0.1（二号机 / 零号机 / 初号机 / 八号机）
+# DSH EVA 皮肤合集 v3.0.2（二号机 / 零号机 / 初号机 / 八号机）
 
-DeepSeek Harness 桌面客户端的原生皮肤与作战资源遥测插件：**一个插件，四套深色 NERV 机体主题** + **原创 3D/2D 四幕开机动画** + **顶栏 MAGI 作战资源遥测与活动限界电池** + **对话台左下角三标签胶囊控制台**（支持实时参数微调、零闪切皮肤与一键还原原生默认外观）。
+为 DeepSeek Harness 桌面客户端提供四套深色 NERV 机体主题、四幕开机动画、顶栏 MAGI 遥测与活动限界电池。点输入框下方的胶囊即可切换主题、调整参数或恢复默认外观。
 
-不修改 DSH 安装目录、不替换 `app.asar`、无需独立启动器——以标准 DSH 插件形态原生接入，从桌面图标启动即生效。
+**v3.0.2 新增 MAGI 战术输入终端。** 点击左侧机体装甲或右上角编号钢印即可选择驾驶员。切换时保留输入中的草稿。窄屏下工具栏可分行，长文在输入区内滚动，下方仍有切换胶囊和暴走标识。
 
-> 更喜欢旧版界面？经典版 **2.1.7** 永久保留下载和安装入口，可随时回退，见下方「版本选择」。
+[下载 Windows 版](https://github.com/Iris-change/dsh-eva-skins/releases/download/v3.0.2/dsh-eva-skins-3.0.2.zip) · [下载 macOS 版](https://github.com/Iris-change/dsh-eva-skins/releases/download/v3.0.2/dsh-eva-skins-3.0.2-mac.zip) · [npm](https://www.npmjs.com/package/dsh-eva-skins/v/3.0.2) · [版本记录](https://github.com/Iris-change/dsh-eva-skins/blob/v3.0.2/CHANGELOG.md)
 
 ---
 
-## 版本选择：重构版 3.0.1 与经典版 2.1.7
+## 版本选择与回退
 
-|  | 重构版 `3.0.1`（最新） | 经典版 `2.1.7`（回退） |
+| 版本与下载 | 适合谁 | DSH 兼容范围（`engines.dsh`） |
 | --- | --- | --- |
-| 界面 | 三标签胶囊控制台、MAGI 遥测、活动限界电池、原创 3D/2D 开机动画 | 2.x 原版界面：四套皮肤 + 切换胶囊 + 原版 iframe 开机动画 |
-| DSH 兼容范围（`engines.dsh`） | `^0.3.0-rc.3` | `>=0.2.0-rc.1 <0.3.0-0 \|\| >=0.3.0-rc.4 <0.4.0-0` |
-| 适合 | DSH 0.3 用户 | DSH 0.2.x 用户；喜欢旧界面的 DSH 0.3 用户 |
-| 开关皮肤 / 重播动画 | `Ctrl+Alt+U` / `Ctrl+Alt+J` | `Ctrl+Alt+U` / `Ctrl+Alt+J` |
+| [3.0.2 最新版](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v3.0.2) | 使用新装甲输入框、三标签控制台和顶栏遥测 | `^0.3.0-rc.3` |
+| [3.0.1 上一版](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v3.0.1) | 恢复上一版输入框，保留 3.x 控制台与开机动画 | `^0.3.0-rc.3` |
+| [2.1.7 经典版](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v2.1.7) | 使用 DSH 0.2.x 或偏好经典界面与开机动画 | `>=0.2.0-rc.1 <0.3.0-0 \|\| >=0.3.0-rc.4 <0.4.0-0` |
 
-两个版本是同一个 npm 包 `dsh-eva-skins` 的不同版本，同一个 profile 里只会保留一个。`2.1.6` 及更早版本不支持 DSH 0.3，请不要用它们回退。
+三个版本共用 npm 包名 `dsh-eva-skins`，同一个 profile 只保留一个版本。`2.1.6` 及更早版本不支持 DSH 0.3。
+
+> [!WARNING]
+> **用 ZIP 或本地目录安装过？切换到 npm 前先备份原目录。** 在 Windows 的 DSH 0.3.0-rc.5 和随附的 pnpm 11.28.5 上实测，从 `link:` 切到 npm 版本号安装可能清空原目录，即使先执行过 `remove`。建议继续用 ZIP 在独立目录间切换，尤其要保护本地源码。
 
 ### 切换版本（npm，推荐）
 
-先**彻底退出 DSH**，再用 **DSH Desktop 随附的 `dsh` 命令**执行（单独安装的 npm 版 CLI 不能管理 `desktop` profile）：
+先**彻底退出 DSH**，再用 **DSH Desktop 随附的 `dsh` 命令**。下面三条只执行目标版本对应的一条。
 
 ```bash
-# 升级重构版
+# 安装或升级到最新版
+dsh plugin --profile desktop add dsh-eva-skins@3.0.2
+
+# 恢复上一版输入框
 dsh plugin --profile desktop add dsh-eva-skins@3.0.1
 
 # 回退经典版
@@ -37,18 +42,15 @@ dsh plugin --profile desktop add dsh-eva-skins@2.1.7
 
 ### 切换版本（ZIP）
 
-1. 每个版本的 ZIP **单独解压到自己的目录**（压缩包内的顶层目录已带版本号，如 `dsh-eva-skins-3.0.1/`、`dsh-eva-skins-2.1.7/`）。不要解压覆盖到旧版目录，新旧文件混在一起会出错。
+1. 从上表下载目标版本的 ZIP，**单独解压到自己的目录**（如 `dsh-eva-skins-3.0.2/`）。不要覆盖旧版目录。
 2. 彻底退出 DSH，在目标版本目录里运行 `一键安装.cmd`（macOS：`bash install-mac.command`）。
 3. ZIP 安装在 profile 里记录的是指向该目录的 `link:`。**正在使用的那个目录不要删除或移动**；切换到另一版本并确认正常后，才可以删除不再使用的旧目录。
 4. 重新打开 DSH。
 
-> [!WARNING]
-> **从 ZIP / 本地目录（`link:`）安装改为 npm 版本号安装前，先备份该目录。** 隔离实测（DSH 0.3.0-rc.5 随附 pnpm 11.28.5，Windows）：在 link 安装之后执行 `add dsh-eva-skins@<版本>`，即使先执行过 `remove`，pnpm 也会清空原 link 指向的目录；用 ZIP 在版本之间切换（link → link）和安装 `.tgz` 不会删除文件。用 `git clone` 本地目录安装的开发者尤其注意。
-
 ### 设置迁移
 
-- 当前选中的机体和「默认主题（OFF）」状态在两版之间保留：3.0.1 会同步维护 2.x 使用的旧存储键；从 2.1.7 再升级到 3.0.1 时，以你在 2.1.7 里最后选择的机体为准，并写回 DSH「设置 → 通用」。
-- 3.x 独有的设置（开机节奏、透明度、HUD 开关、预算等）在经典版中不起作用，也不会被经典版删除；升级回 3.0.1 后沿用之前保存的值。不能保证所有新版设置都能在旧版中使用。
+- 3.0.2 与 3.0.1 共用设置。从 2.1.7 返回这两个版本时，沿用你在经典版里最后选择的机体或「默认主题（OFF）」，并写回 DSH「设置 → 通用」。
+- 3.x 独有的设置（开机节奏、透明度、HUD 开关、预算等）在经典版中不起作用。回到 3.x 后仍可沿用。
 - 切换版本**不需要、也不要清空整个 profile**。
 
 ---
@@ -96,18 +98,18 @@ dsh plugin --profile desktop add dsh-eva-skins@2.1.7
 
 ## 一、安装
 
-3.0.1 面向 DSH Desktop 0.3，声明兼容范围为 `^0.3.0-rc.3`，使用宿主提供的 React 和 React DOM `^19.3.1`。DSH 0.2 用户请使用经典版 `2.1.7`。管理 `desktop` profile 请使用桌面版随附的 `dsh` 命令。
+3.0.2 面向 DSH Desktop 0.3，声明兼容范围为 `^0.3.0-rc.3`，使用宿主提供的 React 和 React DOM `^19.3.1`。DSH 0.2 用户请使用经典版 `2.1.7`。管理 `desktop` profile 请使用桌面版随附的 `dsh` 命令。
 
 > ⚠️ **防冲突提醒**：若本机此前安装并启用了另一款 EVA 主题插件（如 `dsh-theme-eva`），请先在 DSH「设置 → 插件」或 `~/.dsh/profiles/desktop/cordis.patch.yml` 中禁用其中一个，**避免两套 EVA 主题同时开启造成样式叠加**。
 
 ### 方式 A：zip（推荐，最简单）
 
-到 [Releases](../../releases) 下载对应平台的压缩包：
+到 [Releases](https://github.com/Iris-change/dsh-eva-skins/releases) 下载对应平台的压缩包。
 
 | 平台 | 文件 | 装法 |
 | --- | --- | --- |
-| Windows | `dsh-eva-skins-3.0.1.zip` | 解压到独立目录后**双击 `一键安装.cmd`** |
-| macOS | `dsh-eva-skins-3.0.1-mac.zip` | 解压到独立目录后终端执行 `bash install-mac.command` |
+| Windows | `dsh-eva-skins-3.0.2.zip` | 解压到独立目录后**双击 `一键安装.cmd`** |
+| macOS | `dsh-eva-skins-3.0.2-mac.zip` | 解压到独立目录后终端执行 `bash install-mac.command` |
 
 ZIP 内已附带 Host 运行所需的 `@deepseek-ai/schemastery` 及其依赖（`node_modules/`），请整体保留解压目录。
 
@@ -127,7 +129,7 @@ dsh plugin --profile desktop add ./dsh-eva-skins
 ### 方式 C：npm
 
 ```bash
-dsh plugin --profile desktop add dsh-eva-skins@3.0.1
+dsh plugin --profile desktop add dsh-eva-skins@3.0.2
 ```
 
 装完同样需要**彻底退出 DSH 再重新打开**。
@@ -139,7 +141,8 @@ dsh plugin --profile desktop add dsh-eva-skins@3.0.1
 ⚠️ 注意：**不带版本号的 `add` 不会覆盖已锁定的旧版本**。升级或回退时请显式指定版本号：
 
 ```bash
-dsh plugin --profile desktop add dsh-eva-skins@3.0.1   # 重构版
+dsh plugin --profile desktop add dsh-eva-skins@3.0.2   # 最新版
+dsh plugin --profile desktop add dsh-eva-skins@3.0.1   # 上一版
 dsh plugin --profile desktop add dsh-eva-skins@2.1.7   # 经典版
 ```
 

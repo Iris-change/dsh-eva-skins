@@ -51,6 +51,31 @@ export async function checkNpmUpdate(force = false) {
   }
 }
 
+// 装甲挂在当前胶囊所属的卡片，避开编辑器和宿主测宽的工具行。
+function ComposerFrame({ unit, onOpen }) {
+  const badge = (part, label) => (
+    <button
+      type="button"
+      className={`evsk-cmp-${part}`}
+      aria-label={`${label} ${unit.unitLabel} · 切换驾驶员`}
+      title={`${unit.pilotZh} · 切换驾驶员`}
+      onClick={onOpen}
+    >
+      <span>UNIT</span>
+      <b>{unit.id}</b>
+    </button>
+  );
+  return (
+    <div className="evsk-cmp-frame">
+      {badge("armor", "机体")}
+      <div className="evsk-cmp-rail" aria-hidden="true">
+        <b>◆ MAGI</b><span>INPUT STAGE 03</span>
+      </div>
+      {badge("stamp", "钢印")}
+    </div>
+  );
+}
+
 export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
   // 第三标签「战术微调」：只有切到该页时才挂载，并且只订阅调参页用到的字段
   function CapsuleTuneTab({ prefs, isOff }) {
@@ -197,6 +222,10 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
     const [pos, setPos] = React.useState({ left: 16, bottom: 72, maxH: 480 });
     const chipRef = React.useRef(null);
     const popRef = React.useRef(null);
+    const [card, setCard] = React.useState(null);
+    React.useLayoutEffect(() => {
+      setCard(chipRef.current?.closest?.("[data-composer-card]") ?? null);
+    }, [sessionId]);
 
     const isOff = state.skin === "off";
     const unit = isOff ? null : getUnit(state.skin);
@@ -226,16 +255,16 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
     const updatePosition = React.useCallback(() => {
       const rect = chipRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const composerEl = chipRef.current?.closest?.('[class*="composer"], [class*="inputBar"], .composer');
+      const composerEl = card ?? chipRef.current?.closest?.('[class*="composer"], [class*="inputBar"], .composer');
       const composerRect = composerEl?.getBoundingClientRect?.();
       const anchorTop = composerRect && composerRect.top < rect.top ? composerRect.top : rect.top;
       const popW = tab === "telemetry" ? 376 : 344;
       const left = Math.max(12, Math.min(vpW - popW - 12, rect.left));
-      const bottom = Math.max(12, vpH - anchorTop + 10);
-      // 浮窗以 bottom 锚定，可用高度要按落点反推，否则 768px 高的真机会把顶栏顶出屏幕
-      const maxH = Math.max(220, vpH - bottom - 16);
+      // 多行草稿把顶边推高时，允许浮窗盖住部分草稿，保留可操作的顶栏。
+      const bottom = Math.max(12, Math.min(vpH - anchorTop + 10, vpH - 236));
+      const maxH = Math.max(0, vpH - bottom - 16);
       setPos({ left, bottom, maxH });
-    }, [tab, vpW, vpH]);
+    }, [card, tab, vpW, vpH]);
 
     React.useEffect(() => {
       if (!open) return undefined;
@@ -265,6 +294,11 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
 
     const chipLabel = isOff ? "默认" : unit.unitLabel;
     const audioOn = state.voice || state.sfx;
+    const openUnits = (event) => {
+      event.stopPropagation();
+      setTab("units");
+      setOpen(true);
+    };
 
     return (
       <>
@@ -285,6 +319,8 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
           </span>
           <span className="evsk-capsule-caret u2-chip-caret">▾</span>
         </button>
+
+        {card && unit ? createPortal(<ComposerFrame unit={unit} onOpen={openUnits} />, card) : null}
 
         {open
           ? createPortal(

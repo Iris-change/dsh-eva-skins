@@ -753,6 +753,7 @@ html[data-evsk-skin] [class*="logoRow"] [class*="brand"]:has(.evsk-brand-name) {
   position: fixed;
   z-index: 2147482800;
   width: 344px;
+  max-width: calc(100vw - 24px);
   max-height: calc(100vh - 144px);
   display: flex;
   flex-direction: column;
@@ -945,6 +946,8 @@ html[data-evsk-skin] [class*="logoRow"] [class*="brand"]:has(.evsk-brand-name) {
 
 .evsk-pod-act {
   height: 28px;
+  padding-inline: 2px;
+  white-space: nowrap;
   border: 1px solid var(--evsk-border-l2, rgba(255, 255, 255, 0.14));
   background: rgba(255, 255, 255, 0.04);
   color: var(--evsk-text, #f0eae0);
@@ -2300,91 +2303,276 @@ html[data-evsk-skin] [class*="widthHandle"]::after {
   opacity: 0 !important;
 }
 
-/* ───────── 16. 对话框重设计 · 轻线框 MAGI（demo B 落地） ─────────
-   宿主 0.3 的 composer 卡片 = [data-composer-card]（稳定属性，不依赖哈希 class）。
-   轻线框：1px 标记色描边 + 四角括号 + 顶轨「◆ MAGI // INPUT STAGE 03」+ 虚线分隔；
-   四角括号用 8 层 linear-gradient 画在卡片背景上（不占伪元素，hero 态宿主 ::after 不冲突）。
-   所有颜色走 --evsk-*，切换机体 / 暴走态自动跟随。 */
-html[data-evsk-skin] [data-composer-card] {
-  --evsk-cmp-line: color-mix(in srgb, var(--evsk-marking, #f27228) 20%, transparent);
-  --evsk-cmp-line-strong: color-mix(in srgb, var(--evsk-marking, #f27228) 85%, transparent);
+/* ───────── 16. 对话框 · 01 左侧装甲 / MAGI / 右侧钢印 ─────────
+   仅裁切两层背景，卡片本身保持可溢出，给顶轨和宿主 overlay 留出空间。 */
+.evsk-cmp-frame { display: none; }
+
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)) {
+  --cmp-cut: 16px;
+  --cmp-edge: color-mix(in srgb, var(--evsk-accent-hot) 68%, var(--evsk-layer3));
+  --cmp-panel: color-mix(in srgb, var(--evsk-layer1) 80%, var(--evsk-layer2));
+  --cmp-stripes: repeating-linear-gradient(-60deg, currentColor 0 3px, transparent 3px 6px);
+  container: evsk-input / inline-size;
   position: relative;
-  border: 1px solid var(--evsk-cmp-line);
-  border-radius: 2px;
-  background-color: color-mix(in srgb, var(--evsk-bg, #121015) 88%, var(--evsk-layer1, #18151c));
-  background-image:
-    linear-gradient(var(--evsk-cmp-line-strong), var(--evsk-cmp-line-strong)),
-    linear-gradient(var(--evsk-cmp-line-strong), var(--evsk-cmp-line-strong)),
-    linear-gradient(var(--evsk-cmp-line-strong), var(--evsk-cmp-line-strong)),
-    linear-gradient(var(--evsk-cmp-line-strong), var(--evsk-cmp-line-strong)),
-    linear-gradient(var(--evsk-cmp-line-strong), var(--evsk-cmp-line-strong)),
-    linear-gradient(var(--evsk-cmp-line-strong), var(--evsk-cmp-line-strong)),
-    linear-gradient(var(--evsk-cmp-line-strong), var(--evsk-cmp-line-strong)),
-    linear-gradient(var(--evsk-cmp-line-strong), var(--evsk-cmp-line-strong));
-  background-repeat: no-repeat;
-  background-size: 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px;
-  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;
+  isolation: isolate;
+  overflow: visible;
+  background: none;
+  border: 0;
+  border-radius: 0;
   box-shadow: none;
-  padding-top: 30px;
+  margin-top: 10px;
+  padding-top: 22px;
+  gap: 8px;
 }
 
-html[data-evsk-skin] [data-composer-card]:focus-within {
-  border-color: color-mix(in srgb, var(--evsk-marking, #f27228) 42%, transparent);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--evsk-marking, #f27228) 10%, transparent);
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)):focus-within {
+  --cmp-edge: var(--evsk-marking-hot);
 }
 
-/* 顶轨：和 demo B 的 .cmp-rail 同款小号等宽字 + 底部虚线 */
-html[data-evsk-skin] [data-composer-card]::before {
-  content: "◆ MAGI // INPUT STAGE 03";
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame))::before,
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame))::after {
+  content: "";
   position: absolute;
-  left: 14px;
-  right: 14px;
-  top: 0;
-  height: 26px;
-  display: block;
-  box-sizing: border-box;
-  border-bottom: 1px dashed color-mix(in srgb, var(--evsk-marking, #f27228) 22%, transparent);
-  font: 400 9.5px/25px "EVA Mono", "Share Tech Mono", Consolas, monospace;
-  letter-spacing: 0.16em;
-  color: var(--evsk-text-ter, #91857a);
-  white-space: nowrap;
-  overflow: hidden;
   pointer-events: none;
+  inset: 0;
+  z-index: -2;
+  border: 0;
+  border-radius: 0;
+  background: var(--cmp-edge);
+  clip-path: polygon(0 0, calc(100% - var(--cmp-cut)) 0, 100% var(--cmp-cut), 100% 100%, var(--cmp-cut) 100%, 0 calc(100% - var(--cmp-cut)));
+}
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame))::after {
+  inset: 1px;
+  z-index: -1;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--evsk-accent) 10%, var(--cmp-panel)), var(--cmp-panel) 72%);
 }
 
-/* 新会话 / hero 态宿主会给卡片加 cardWorkspaceTrigger:after 的虚线框；
-   我们已有自己的轻线框，把这条宿主虚线收掉，避免双线重影。 */
-html[data-evsk-skin] [data-composer-card][class*="cardWorkspaceTrigger"]::after {
-  border-color: transparent;
+/* 编辑器与 placeholder 在同一滚动区，一起避让钢印；附件、工具行不侵入左舷。
+   保持 data-composer-overlay 原有的卡片坐标系。 */
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)) > * {
+  --cmp-armor: clamp(56px, 11.8cqi, 80px);
+}
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)) > :not([data-composer-overlay], .evsk-cmp-frame) {
+  margin-left: var(--cmp-armor);
+  min-width: 0;
+}
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)) > :not([data-composer-overlay], .evsk-cmp-frame, [data-input-scroll] ~ *) {
+  margin-right: 88px;
+}
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)) > [data-input-scroll] {
+  min-height: 50px;
+}
+html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)) > [data-input-scroll] + div:not(.evsk-cmp-frame) {
+  border-top: 1px solid var(--evsk-border-l1);
+  padding: 9px 12px 11px 14px;
+  gap: 8px;
 }
 
-/* 发送键（宿主 .primary）：圆形保留，换成当前机体的 marking 渐变；＋ 键改成描边圆钮 */
+html[data-evsk-skin] [data-composer-card] > .evsk-cmp-frame {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  color: var(--evsk-marking-hot);
+  font: 400 11px/1 "EVA Mono", monospace;
+  letter-spacing: .12em;
+}
+.evsk-cmp-frame > button {
+  appearance: none;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: .21em;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.evsk-cmp-frame > button:focus-visible {
+  outline: 2px solid var(--evsk-marking-hot);
+  outline-offset: -2px;
+}
+.evsk-cmp-frame b {
+  font: 700 clamp(42px, 8.6cqi, 57px)/1 "EVA Condensed", sans-serif;
+  letter-spacing: -.025em;
+}
+.evsk-cmp-frame .evsk-cmp-armor {
+  inset: 1px auto 1px 1px;
+  width: calc(var(--cmp-armor) - 1px);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, var(--cmp-cut) 100%, 0 calc(100% - var(--cmp-cut)));
+  color: #fff5e9;
+  background: linear-gradient(155deg, var(--evsk-accent-hot) -10%, var(--evsk-accent) 49%, var(--evsk-accent-deep) 105%);
+}
+.evsk-cmp-armor:hover { filter: brightness(1.15); }
+.evsk-cmp-armor::after {
+  content: "";
+  width: 54%;
+  height: 6px;
+  margin-top: 4px;
+  background: var(--cmp-stripes);
+  opacity: .7;
+}
+.evsk-cmp-rail {
+  position: absolute;
+  top: -10px;
+  left: calc(var(--cmp-armor) + 16px);
+  right: 27px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.evsk-cmp-rail b {
+  color: #211510;
+  background: var(--evsk-marking-hot);
+  font-size: 13px;
+  line-height: 19px;
+  padding: 0 14px 0 10px;
+  letter-spacing: .11em;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.evsk-cmp-rail span {
+  padding: 2px 9px 2px 6px;
+  background: var(--cmp-panel);
+}
+.evsk-cmp-rail::after {
+  content: "";
+  width: 51px;
+  height: 7px;
+  margin-left: auto;
+  color: var(--evsk-marking);
+  background: var(--cmp-stripes), var(--cmp-panel);
+}
+.evsk-cmp-frame .evsk-cmp-stamp {
+  top: 12px;
+  right: 15px;
+  align-items: flex-end;
+  font-size: 10px;
+  letter-spacing: .3em;
+}
+.evsk-cmp-stamp span::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 6px;
+  background: var(--cmp-stripes);
+  margin-right: 5px;
+}
+.evsk-cmp-stamp b {
+  font-size: 54px;
+  line-height: .86;
+  transform: scaleX(1.16);
+  transform-origin: right;
+  color: color-mix(in srgb, var(--evsk-accent-hot) 17%, transparent);
+  -webkit-text-stroke: 1.2px var(--evsk-accent-hot);
+}
+.evsk-cmp-stamp:hover b { -webkit-text-stroke-color: var(--evsk-marking-hot); }
+
+/* 保留宿主同一按键的发送、排队、停止和加载状态，不伪造固定文案。 */
+@container evsk-input (min-width: 560px) {
+  html[data-evsk-skin] [data-composer-card] button[class*="_primary"] {
+    width: 52px;
+    border-radius: 0;
+    clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px);
+  }
+}
+@container evsk-input (min-width: 680px) {
+  html[data-evsk-skin] [data-composer-card] button[class*="_primary"][aria-label]:not([data-sending]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 70px;
+    max-width: 120px;
+    padding-inline: 12px;
+    gap: 6px;
+  }
+  html[data-evsk-skin] [data-composer-card] button[class*="_primary"][aria-label]:not([data-sending])::after {
+    content: attr(aria-label);
+    font: 600 13px/1 var(--dsw-font-family, sans-serif);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
 html[data-evsk-skin] [data-composer-card] button[class*="_primary"]:not(:disabled) {
-  background: linear-gradient(180deg, var(--evsk-marking-hot, #ff9852), var(--evsk-marking, #f27228));
+  background: linear-gradient(130deg, var(--evsk-marking-hot), var(--evsk-marking));
   color: #101014;
-  box-shadow: 0 0 16px color-mix(in srgb, var(--evsk-marking, #f27228) 36%, transparent);
 }
-
 html[data-evsk-skin] [data-composer-card] button[class*="_primary"]:not(:disabled):hover {
   filter: brightness(1.08);
 }
-
 html[data-evsk-skin] [data-composer-card] button[class*="_add"]:not(:disabled) {
   box-sizing: border-box;
-  border: 1px solid var(--evsk-cmp-line);
+  border: 1px solid var(--evsk-border-l3);
+  border-radius: 3px;
   background: transparent;
-  color: var(--evsk-text-sec, #c2b6a8);
+  color: var(--evsk-text-sec);
+}
+html[data-evsk-skin] [data-composer-card] button[class*="_add"]:not(:disabled):hover {
+  border-color: var(--evsk-marking);
+  color: var(--evsk-marking);
 }
 
-html[data-evsk-skin] [data-composer-card] button[class*="_add"]:not(:disabled):hover {
-  border-color: var(--evsk-marking, #f27228);
-  color: var(--evsk-marking, #f27228);
-  background: transparent;
+/* 以实际卡片宽度为准，包括双侧栏、嵌入会话和分屏。 */
+@container evsk-input (max-width: 560px) {
+  html[data-evsk-skin] [data-composer-card] > :not([data-composer-overlay], .evsk-cmp-frame, [data-input-scroll] ~ *) {
+    margin-right: 68px;
+  }
+  .evsk-cmp-frame .evsk-cmp-stamp { right: 10px; top: 15px; letter-spacing: .15em; }
+  .evsk-cmp-stamp b { font-size: 43px; }
+  .evsk-cmp-rail { left: calc(var(--cmp-armor) + 12px); right: 20px; font-size: 10px; }
+  .evsk-cmp-rail::after { width: 32px; }
+  html[data-evsk-skin] [data-composer-card] > [data-input-scroll] + div:not(.evsk-cmp-frame) {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  html[data-evsk-skin] [data-composer-card] .evsk-capsule,
+  html[data-evsk-skin] [data-composer-card] .evsk-effort-badge {
+    flex: none;
+    white-space: nowrap;
+    padding-inline: 5px;
+    letter-spacing: .02em;
+    gap: 4px;
+  }
+  html[data-evsk-skin] [data-input-scroll] + div > [class*="_tools"],
+  html[data-evsk-skin] [data-input-scroll] + div [class*="_standardControls"] {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+@container evsk-input (max-width: 410px) {
+  html[data-evsk-skin] [data-composer-card]:where(:has(> .evsk-cmp-frame)) > * {
+    --cmp-armor: 44px;
+  }
+  .evsk-cmp-frame .evsk-cmp-armor { font-size: 9px; }
+  .evsk-cmp-armor b { font-size: 33px; }
+  .evsk-cmp-rail::after { display: none; }
+  .evsk-cmp-frame .evsk-cmp-stamp { font-size: 9px; }
+  .evsk-cmp-stamp b { font-size: 36px; }
+  html[data-evsk-skin] [data-composer-card] > :not([data-composer-overlay], .evsk-cmp-frame, [data-input-scroll] ~ *) {
+    margin-right: 56px;
+  }
+  html[data-evsk-skin] [data-input-scroll] + div > [class*="_trailing"] {
+    max-width: 100%;
+    gap: 6px;
+  }
+}
+@container evsk-input (max-width: 260px) {
+  .evsk-cmp-rail span { display: none; }
 }
 
 /* 胶囊与暴走徽章：对齐轻线框 demo 的描边式控件（去填色、3px 圆角、菱形光点） */
 html[data-evsk-skin] .evsk-capsule {
   border-radius: 3px;
+  corner-shape: round;
   border-color: color-mix(in srgb, var(--evsk-accent, #4a5568) 48%, transparent);
   background: transparent;
   color: var(--evsk-text-sec, #c2b6a8);
