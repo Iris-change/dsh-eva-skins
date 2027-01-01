@@ -733,7 +733,7 @@ html[data-evsk-skin] [class*="logoRow"] [class*="brand"]:has(.evsk-brand-name) {
   box-shadow: 0 0 6px var(--evsk-marking, #f27228);
 }
 
-.evsk-capsule[data-on="false"] .evsk-capsule-dot {
+.evsk-capsule[data-on="false"] .evsk-capsule-dot:not(.has-update) {
   background: #6b7480;
   box-shadow: none;
 }
@@ -971,13 +971,27 @@ html[data-evsk-skin] [class*="logoRow"] [class*="brand"]:has(.evsk-brand-name) {
 }
 
 .evsk-pod-update {
+  box-sizing: border-box;
   width: 100%;
+  text-align: center;
   padding: 6px 8px;
   border: 1px solid #ff5a4e;
   background: rgba(255, 59, 48, 0.14);
   color: #ff9a7a;
   font: 600 11px/1.2 "Microsoft YaHei UI", sans-serif;
   cursor: pointer;
+}
+
+.evsk-pod-manual code {
+  display: block;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.evsk-pod-zip {
+  color: inherit;
+  text-align: center;
+  text-decoration: underline;
 }
 
 /* Tab 2 滑块与开关矩阵 */

@@ -239,14 +239,15 @@ export function mountCinema(container, options = {}) {
       }
     };
     root.addEventListener("click", () => finish(true));
-    window.addEventListener("keydown", onStaticKey, true);
+    window.addEventListener("keydown", onStaticKey, { capture: true });
     const t = setTimeout(() => finish(false), 1850);
     function disposeStatic() {
       if (disposed) return;
       disposed = true;
       clearTimeout(t);
       clearTimeout(leaveTimer);
-      window.removeEventListener("keydown", onStaticKey, true);
+      // Node 24 的 EventTarget 移除监听器时不按布尔参数匹配捕获阶段。
+      window.removeEventListener("keydown", onStaticKey, { capture: true });
       root.remove();
     }
     disposeOnExit = disposeStatic;
@@ -555,7 +556,7 @@ export function mountCinema(container, options = {}) {
       triggerConfirm();
     }
   };
-  window.addEventListener("keydown", onKeyDown, true);
+  window.addEventListener("keydown", onKeyDown, { capture: true });
 
   function driveSfx(t) {
     if (!enableSfx || audio.muted) return;
@@ -712,7 +713,7 @@ export function mountCinema(container, options = {}) {
     cancelAnimationFrame(rafId);
     if (prewarmTimer) clearTimeout(prewarmTimer);
     window.removeEventListener("resize", handleResize);
-    window.removeEventListener("keydown", onKeyDown, true);
+    window.removeEventListener("keydown", onKeyDown, { capture: true });
     const resources = { audio, scene3d };
     // 先把整层从 DOM 摘掉：这一帧立刻露出工作台，且之后它已经不可见。
     // 音频与 WebGL 上下文销毁（three renderer.dispose 会丢掉整个 GPU 上下文）挪到下一任务，
