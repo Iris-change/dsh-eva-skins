@@ -8,7 +8,9 @@
 
 ## 升级到 DSH 0.4 后，旧皮肤提示不兼容？
 
-旧版被拒载时不会显示胶囊。**不用先启用旧版，也不用豁免版本检查。** GitHub 和 [npm](https://www.npmjs.com/package/dsh-eva-skins?activeTab=versions) 单独发布。如果 npm 只列出 3.0.3 或安装 3.0.4 报找不到版本，请按原安装方式升级：
+旧版被拒载时不会显示胶囊。**不用先启用旧版，也不用豁免版本检查。** 如果刚安装 DSH Desktop，从未启动过，请先打开一次完成初始化，再彻底退出。
+
+GitHub 和 [npm](https://www.npmjs.com/package/dsh-eva-skins?activeTab=versions) 单独发布。如果 npm 只列出 3.0.3 或安装 3.0.4 报找不到版本，请按原安装方式升级：
 
 - **ZIP 或本地目录安装**：继续使用[对应平台的 ZIP](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v3.0.4)，解压到新目录，不覆盖旧目录。不要直接切换到 npm 或 `.tgz`，以免损坏原来的链接目录。
 - **npm 安装或首次安装**：从 [v3.0.4 发布页](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v3.0.4) 下载 `dsh-eva-skins-3.0.4.tgz`（不是 Source code），保存在固定位置，不要解压。彻底退出 DSH，用桌面版随附的 `dsh` 执行下列命令，把引号内的内容换成文件的**绝对路径**：
@@ -52,7 +54,7 @@ dsh plugin --profile desktop add dsh-eva-skins@2.1.7
 ```
 
 - **一定要写版本号**。不带版本号的 `add dsh-eva-skins` 不会切换已锁定的版本。
-- Desktop 随附 CLI 的位置：Windows 为 `%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd`；macOS 为 `/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh`。
+- 不要使用 npm 全局安装的 `dsh` 管理 `desktop`。Windows 默认位置为 `%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd`；macOS 为 `/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh`。自定义安装时请换成实际安装目录。
 - 命令成功后重新打开 DSH。
 
 ### 切换版本（ZIP）
@@ -113,7 +115,9 @@ dsh plugin --profile desktop add dsh-eva-skins@2.1.7
 
 ## 一、安装
 
-3.0.4 面向 DSH Desktop 0.3 / 0.4，声明兼容范围为 `^0.3.0-rc.3 || ^0.4.0-rc.1`，使用宿主提供的 React 和 React DOM `^19.3.1`。DSH 0.2 用户请使用经典版 `2.1.7`。管理 `desktop` profile 请使用桌面版随附的 `dsh` 命令。
+3.0.4 面向 DSH Desktop 0.3 / 0.4，声明兼容范围为 `^0.3.0-rc.3 || ^0.4.0-rc.1`，使用宿主提供的 React 和 React DOM `^19.3.1`。DSH 0.2 用户请使用经典版 `2.1.7`。
+
+安装前请至少启动一次 DSH Desktop 以初始化 `desktop`，然后彻底退出。下列命令中的 `dsh` 均指桌面版自带的命令。
 
 > ⚠️ **防冲突提醒**：若本机此前安装并启用了另一款 EVA 主题插件（如 `dsh-theme-eva`），请先在 DSH「设置 → 插件」或 `~/.dsh/profiles/desktop/cordis.patch.yml` 中禁用其中一个，**避免两套 EVA 主题同时开启造成样式叠加**。
 
@@ -128,6 +132,12 @@ dsh plugin --profile desktop add dsh-eva-skins@2.1.7
 
 ZIP 内已附带 Host 运行所需的 `@deepseek-ai/schemastery` 及其依赖（`node_modules/`），请整体保留解压目录。
 
+若 macOS 脚本调用了全局 `dsh`，提示不能管理 `desktop`，请在解压目录内指定桌面版命令的位置后重试（自定义安装请替换路径）：
+
+```bash
+PATH="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin:$PATH" bash install-mac.command
+```
+
 安装成功后重新打开 DSH，核对「插件」中的版本和启用状态。
 
 ### 方式 B：从仓库直接装（免下载 zip）
@@ -141,9 +151,7 @@ npm ci --omit=dev --ignore-scripts
 dsh plugin --profile desktop add "/path/to/dsh-eva-skins"
 ```
 
-或者直接把仓库地址发给 DSH 里的 Agent：「帮我把这个皮肤装上」。
-
-> 本地路径安装会在 profile 中记录 `link:` 软链——删除该文件夹会导致插件失效；希望长期稳定使用建议保留目录或通过方式 A / C 安装。
+> 本地目录和 ZIP 安装都会记录指向安装目录的 `link:` 链接。请勿删除或移动该目录。
 
 ### 方式 C：npm 或本地安装包
 
@@ -156,11 +164,11 @@ dsh plugin --profile desktop add "/path/to/dsh-eva-skins"
 - GitHub 版本较新：打开对应的发布页，先核对 DSH 兼容范围，再下载所需安装包。
 - npm 已发布同版或更新版：npm 用户可复制带确切版本的升级命令。ZIP 用户请继续从 [Releases](https://github.com/Iris-change/dsh-eva-skins/releases) 下载 ZIP。
 
-某个来源不可用时只显示能查到的结果。没有红点不代表所有来源都已检查成功。
+来源不可用时，5 分钟内不重复自动查询外网。GitHub 暂时失联时可沿用 6 小时内查到的发布页；npm 失联时不沿用上次的复制命令。没有红点不代表所有来源都已检查成功。
 
 ### 让 Agent 帮你装
 
-也可以直接把仓库地址发给 DSH 里的 Agent：「帮我把这个皮肤装上」。它会调用 `dsh plugin add`；前提是给该会话**完全访问**权限（安装需写入 `~/.dsh/profiles/desktop/`，`workspace-write` 模式会被拦截）。
+也可以把发布页链接和原安装方式发给 DSH 里的 Agent，请它先核对兼容范围和安装来源，再按插件管理工具的提示操作。无需手动修改 profile。
 
 ---
 

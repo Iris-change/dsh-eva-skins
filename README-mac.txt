@@ -1,5 +1,7 @@
 DeepSeek Harness · EVA 皮肤合集 v3.0.4（macOS）
 
+如果刚安装 DSH Desktop，从未启动过，请先打开一次完成初始化。
+
 1. 解压到单独的文件夹（附带运行所需的 node_modules，请整体保留），按 Cmd+Q 彻底退出 DeepSeek Harness。
 2. 终端进入解压目录，执行：  bash install-mac.command
 3. 安装完成后重新打开 DSH，在「插件」核对版本并按需启用。升级会保留原来的停用选择。启用后：
@@ -8,6 +10,9 @@ DeepSeek Harness · EVA 皮肤合集 v3.0.4（macOS）
    - 快捷键：Control+Option+U 开关皮肤，Control+Option+J 重播开机动画
 
 卸载：  bash uninstall-mac.command
+
+如果脚本误用了 npm 全局的 dsh，提示不能管理 desktop，请在解压目录中执行（自定义安装请替换路径）：
+   PATH="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin:$PATH" bash install-mac.command
 
 版本选择与回退
    3.0.4 适配 DSH 0.3 / 0.4，使用新装甲输入框并支持按角色切换经典 LCL 橙色注入。

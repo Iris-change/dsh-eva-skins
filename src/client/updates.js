@@ -2,6 +2,7 @@ import { createStore } from "../shared/store-core.js";
 
 const CACHE_KEY = "unit02-update-v2"; // 旧缓存只有 npm 结果，不能据此生成命令。
 const TTL = 6 * 60 * 60 * 1000;
+const RETRY = 5 * 60 * 1000;
 const NPM = "https://registry.npmjs.org/dsh-eva-skins/latest";
 const GITHUB = "https://api.github.com/repos/Iris-change/dsh-eva-skins/releases/latest";
 const RELEASES = "https://github.com/Iris-change/dsh-eva-skins/releases";
@@ -22,6 +23,7 @@ function newer(a, b) {
 }
 
 function selectUpdate({ self, npm, github, at }) {
+  if (!npm && !github) return null;
   const fromGitHub = newer(github, npm);
   const latest = fromGitHub ? github : npm;
   const hasUpdate = newer(latest, self);
@@ -43,18 +45,30 @@ async function readJson(url) {
   }
 }
 
+// 存储被禁用或写满时，至少在当前页面内共用检查结果。
+let fallback;
+function readCache(self) {
+  let cached;
+  try {
+    cached = fallback ?? JSON.parse(localStorage.getItem(CACHE_KEY));
+  } catch { return null; }
+  if (cached?.self !== self) return null;
+  const { npm, github, at, githubAt } = cached;
+  const now = Date.now();
+  if (!Number.isFinite(at) || at > now || now - at >= TTL) return null;
+  if (npm !== null && !stable(npm)) return null;
+  if (github !== null && (!stable(github) || !Number.isFinite(githubAt)
+      || githubAt > at || now - githubAt >= TTL)) return null;
+  return cached;
+}
+
 async function lookup(request) {
   const self = stable((await readJson("/eva-skins-version"))?.version);
   if (!self || self === "0.0.0") return null;
-  if (!request.force) {
-    try {
-      const cached = JSON.parse(localStorage.getItem(CACHE_KEY));
-      const age = Date.now() - cached?.at;
-      if (cached?.self === self && Number.isFinite(cached.at) && age >= 0 && age < TTL
-          && stable(cached.npm) && stable(cached.github)) {
-        return selectUpdate(cached);
-      }
-    } catch { /* 存储不可用或缓存损坏，仍可联网检查。 */ }
+  const cached = readCache(self);
+  if (!request.force && cached) {
+    const complete = cached.npm && cached.github && !cached.partial;
+    if (Date.now() - cached.at < (complete ? TTL : RETRY)) return selectUpdate(cached);
   }
 
   const [registry, release] = await Promise.all([readJson(NPM), readJson(GITHUB)]);
@@ -62,13 +76,17 @@ async function lookup(request) {
   const tag = release?.tag_name;
   const github = typeof tag === "string" && tag.startsWith("v") && !release.draft && !release.prerelease
     ? stable(tag.slice(1)) : null;
-  if (!npm && !github) return null;
-  const result = { self, npm, github, at: Date.now() };
-  // 只缓存完整结果。强制刷新只查到一边时，不能让旧缓存覆盖刚发现的新版。
+  const at = Date.now();
+  const result = { self, npm, github, at, githubAt: github ? at : null, partial: !npm || !github };
+  // GitHub 失联时，保留仍有效的发布页和原始时间。npm 失联则不复用旧命令。
+  if (!release && cached?.github && at - cached.githubAt < TTL) {
+    result.github = cached.github;
+    result.githubAt = cached.githubAt;
+  }
   try {
-    if (npm && github) localStorage.setItem(CACHE_KEY, JSON.stringify(result));
-    else localStorage.removeItem(CACHE_KEY);
-  } catch { /* 可选缓存 */ }
+    localStorage.setItem(CACHE_KEY, JSON.stringify(result));
+    fallback = null;
+  } catch { fallback = result; }
   return selectUpdate(result);
 }
 
@@ -83,7 +101,7 @@ export function checkUpdate(force = false) {
   }
   pending = { force };
   pending.promise = lookup(pending).then(info => {
-    if (info) updates.set({ info });
+    updates.set({ info });
     return info;
   }).finally(() => { pending = null; });
   return pending.promise;

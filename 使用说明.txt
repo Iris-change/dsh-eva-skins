@@ -3,6 +3,7 @@ DeepSeek Harness · EVA 皮肤合集 v3.0.4（四套）
 二号机 · 零号机 · 初号机 · 八号机
 
 适用于 DSH Desktop 0.3 / 0.4，请使用桌面版随附的 dsh 命令管理 desktop profile。
+如果桌面版安装后从未启动过，请先打开一次完成初始化，再彻底退出。
 
 【DSH 0.4 提示旧插件不兼容，或 npm 找不到 3.0.4】
 不必先启用旧插件。请从 https://github.com/Iris-change/dsh-eva-skins/releases/tag/v3.0.4
@@ -47,7 +48,8 @@ GitHub 和 npm 可能不同步；请核对目标版本支持的 DSH 范围。ZIP
     经典版    dsh plugin --profile desktop add dsh-eva-skins@2.1.7
 
   只执行目标版本对应的一条。一定要写版本号。不带版本号的 add 不会切换已装的版本。
-  Windows 自带命令位置：%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd
+  Windows 默认位置：%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd
+  自定义安装请使用实际安装目录下的 resources\runtime\cli\bin\dsh.cmd，不要用 npm 全局安装的 dsh。
 
 【切换版本（zip）】
   每个版本的 zip 各自解压到单独的文件夹（压缩包里的文件夹名已带版本号），
@@ -74,7 +76,7 @@ Esc               跳过开机动画
     dsh plugin --profile desktop remove dsh-eva-skins
 
 【装不上怎么办】
-安装和卸载都需要桌面版自带的 dsh 命令或 PATH 中的 dsh.cmd / dsh.exe。
+安装和卸载都需要桌面版自带的 dsh 命令。若脚本找不到它，请将桌面版的命令目录加入 PATH 后再试。
 若命令失败，脚本会显示退出码并停止。请保留错误信息，隐藏个人信息后再反馈。
 
 macOS 用户请看 README-mac.txt。

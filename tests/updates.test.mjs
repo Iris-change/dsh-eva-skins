@@ -8,16 +8,16 @@ const registry = "https://registry.npmjs.org/dsh-eva-skins/latest";
 const releases = "https://github.com/Iris-change/dsh-eva-skins/releases";
 const api = "https://api.github.com/repos/Iris-change/dsh-eva-skins/releases/latest";
 
-function fixture() {
+function fixture({ now = Date.now, storage = new Map() } = {}) {
   const responses = {
     [local]: { version: "3.0.1" },
     [registry]: { version: "3.0.3" },
     [api]: { tag_name: "v3.0.4", draft: false, prerelease: false },
   };
   const calls = [];
-  const storage = new Map();
   const client = load({
     AbortSignal,
+    Date: { now },
     localStorage: {
       getItem: key => storage.get(key) ?? null,
       setItem: (k, v) => storage.set(k, v),
@@ -75,15 +75,78 @@ test("本地已是新版本、版本路由失败或无版本号时不提示降�
   assert.deepEqual(calls, [local, local, local]);
 });
 
-test("单个来源失败仍使用另一边，不把不完整结果当作六小时内的完整检查", async () => {
-  const { checkUpdate, responses, storage } = fixture();
-  responses[registry] = new Error("offline");
-  assert.equal((await checkUpdate()).releaseUrl, `${releases}/tag/v3.0.4`);
+test("首次查询单个来源失败时使用另一边；npm 离线时不复用旧的复制命令", async () => {
+  const github = fixture();
+  github.responses[registry] = new Error("offline");
+  assert.equal((await github.checkUpdate()).releaseUrl, `${releases}/tag/v3.0.4`);
+  const npm = fixture();
+  npm.responses[api] = null;
+  assert.equal((await npm.checkUpdate()).command, "dsh plugin --profile desktop add dsh-eva-skins@3.0.3");
+  npm.responses[registry] = null;
+  assert.equal(await npm.checkUpdate(true), null);
+  assert.equal(npm.updates.get().info, null);
+});
+
+test("强刷时 GitHub 失联不退回旧 npm 命令，也不延长已知发布页的六小时有效期", async () => {
+  let time = Date.now();
+  const now = () => time;
+  const { checkUpdate, responses, storage } = fixture({ now });
+  assert.equal((await checkUpdate()).latest, "3.0.4");
+  time += 6 * 60 * 60 * 1000 - 1000;
+  responses[api] = new Error("timeout");
+  const info = await checkUpdate(true);
+  assert.equal(info.releaseUrl, `${releases}/tag/v3.0.4`);
+  assert.equal(info.command, null);
+  const next = fixture({ now, storage });
+  next.responses[api] = null;
+  assert.equal((await next.checkUpdate()).latest, "3.0.4");
+  assert.deepEqual(next.calls, [local]);
+  time += 1000;
+  assert.equal((await next.checkUpdate()).latest, "3.0.3");
+  assert.deepEqual(next.calls, [local, local, registry, api]);
+});
+
+test("部分或全部断网后五分钟内不重复请求外网，强刷仍可重试", async () => {
+  for (const allOffline of [false, true]) {
+    let time = Date.now();
+    const { checkUpdate, calls, responses } = fixture({ now: () => time });
+    responses[api] = null;
+    if (allOffline) responses[registry] = null;
+    await checkUpdate();
+    await checkUpdate();
+    assert.deepEqual(calls, [local, registry, api, local]);
+    time += 5 * 60 * 1000;
+    responses[api] = { tag_name: "v3.0.4" };
+    assert.equal((await checkUpdate()).latest, "3.0.4");
+    responses[registry] = { version: "3.0.5" };
+    assert.equal((await checkUpdate(true)).latest, "3.0.5");
+  }
+});
+
+test("存储不可用时仍能跨会话复用结果，并在 npm 恢复后更新命令", async () => {
+  const denied = () => { throw new Error("storage disabled"); };
+  const { checkUpdate, responses, calls } = fixture({ storage: { get: denied, set: denied } });
+  responses[registry] = null;
+  assert.equal((await checkUpdate()).latest, "3.0.4");
   responses[api] = null;
-  assert.equal(await checkUpdate(), null);
   responses[registry] = { version: "3.0.3" };
-  assert.equal((await checkUpdate()).command, "dsh plugin --profile desktop add dsh-eva-skins@3.0.3");
-  assert.equal(storage.size, 0);
+  assert.equal((await checkUpdate()).latest, "3.0.4");
+  assert.deepEqual(calls, [local, registry, api, local]);
+  assert.equal((await checkUpdate(true)).command, null);
+  responses[registry].version = "3.0.4";
+  assert.match((await checkUpdate(true)).command, /@3\.0\.4$/);
+});
+
+test("无法确认本地版本或已换版本时，移除上一版本在胶囊中的操作", async () => {
+  for (const body of [null, { version: "3.0.5" }]) {
+    const { checkUpdate, updates, responses } = fixture();
+    responses[registry].version = "3.0.4";
+    assert.ok((await checkUpdate()).command);
+    responses[local] = body;
+    responses[registry] = responses[api] = null;
+    assert.equal(await checkUpdate(), null);
+    assert.equal(updates.get().info, null);
+  }
 });
 
 test("强制刷新发现 GitHub 新版但 npm 暂不可用：下一会话不会回到旧的 npm 命令", async () => {
@@ -104,10 +167,10 @@ test("过滤草稿、预发布和非法版本，不采用响应中提供的任�
   for (const data of [{ draft: true }, { prerelease: true }, { tag_name: "v4.0.0-rc.1" },
     { tag_name: "v4.0.0/path" }, { tag_name: "v4.01.0" }, { tag_name: 4 }]) {
     responses[api] = { tag_name: "v4.0.0", ...data };
-    assert.equal(await checkUpdate(), null);
+    assert.equal(await checkUpdate(true), null);
   }
   responses[api] = { tag_name: "v3.0.5", html_url: "https://example.org" };
-  const info = await checkUpdate();
+  const info = await checkUpdate(true);
   assert.equal(info.releaseUrl, `${releases}/tag/v3.0.5`);
   assert.equal(info.command, null);
 });
