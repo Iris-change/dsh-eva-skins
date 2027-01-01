@@ -11,44 +11,45 @@ import { requestReplayCinema, useStore, useStorePick } from "./store.js";
 import { liveSessions, readSession } from "./telemetry.js";
 import { TelemetryCockpit, useTelemetryCollector } from "./telemetry-panel.jsx";
 import { OpacitySliderRow } from "./opacity-slider.jsx";
+import { checkUpdate, updates } from "./updates.js";
+import { zh } from "./locale.js";
 
 const ASSET_BASE = ASSET_PREFIX || "/eva-skins-assets";
-const UPD_KEY = "unit02-update";
-const UPD_TTL = 6 * 60 * 60 * 1000;
 
-function cmpVer(a, b) {
-  const pa = String(a || "0").split(".");
-  const pb = String(b || "0").split(".");
-  for (let i = 0; i < 3; i++) {
-    const na = parseInt(pa[i], 10) || 0;
-    const nb = parseInt(pb[i], 10) || 0;
-    if (na !== nb) return na > nb ? 1 : -1;
+function UpdateNotice({ info, t }) {
+  const [status, setStatus] = React.useState("idle");
+  const tr = key => t?.(key) || zh[key];
+  if (!info.command) {
+    return (
+      <a className="evsk-pod-update" href={info.releaseUrl} target="_blank" rel="noopener noreferrer">
+        v{info.latest} · {tr("update.release")}
+      </a>
+    );
   }
-  return 0;
-}
 
-export async function checkNpmUpdate(force = false) {
-  try {
-    const selfRes = await fetch("/eva-skins-version", { cache: "no-store" });
-    const self = selfRes.ok ? (await selfRes.json())?.version || "0.0.0" : "0.0.0";
-    if (!force) {
-      const cachedRaw = localStorage.getItem(UPD_KEY);
-      if (cachedRaw) {
-        const cached = JSON.parse(cachedRaw);
-        if (cached && Date.now() - cached.at < UPD_TTL && cached.self === self) {
-          return cached;
-        }
-      }
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(info.command);
+      setStatus("copied");
+    } catch {
+      setStatus("manual");
     }
-    const r = await fetch("https://registry.npmjs.org/dsh-eva-skins/latest", { cache: "no-store" });
-    if (!r.ok) return { self, latest: self, hasUpdate: false, at: Date.now() };
-    const latest = (await r.json())?.version || self;
-    const info = { self, latest, hasUpdate: cmpVer(latest, self) > 0, at: Date.now() };
-    localStorage.setItem(UPD_KEY, JSON.stringify(info));
-    return info;
-  } catch {
-    return null;
-  }
+  };
+  return (
+    <>
+      <button type="button" className="evsk-pod-update" onClick={copy} aria-live="polite">
+        v{info.latest} · {tr(status === "copied" ? "update.copied" : "update.copy")}
+      </button>
+      {status === "manual" && (
+        <div className="evsk-pod-manual" role="status">
+          {tr("update.manual")}<code>{info.command}</code>
+        </div>
+      )}
+      <a className="evsk-pod-zip" href={info.releaseUrl} target="_blank" rel="noopener noreferrer">
+        {tr("update.zip")}
+      </a>
+    </>
+  );
 }
 
 // 装甲挂在当前胶囊所属的卡片，避开编辑器和宿主测宽的工具行。
@@ -242,7 +243,7 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
     );
   }
 
-  return function EvaCapsuleChip({ sessionId, useSession, useProjection, useChat, useDocumentViewport }) {
+  return function EvaCapsuleChip({ sessionId, useSession, useProjection, useChat, useDocumentViewport, t }) {
     // 只订阅胶囊外壳真正渲染的字段；不再整店订阅 prefs.store
     const [skin, manualBerserk, hudBerserk, voice, sfx] = useStorePick(prefs.store, (s) => [
       s.skin,
@@ -263,8 +264,7 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
 
     const [open, setOpen] = React.useState(false);
     const [tab, setTab] = React.useState("units"); // "units" | "telemetry" | "tune"
-    const [updateInfo, setUpdateInfo] = React.useState(null);
-    const [copied, setCopied] = React.useState(false);
+    const updateInfo = useStore(updates, s => s.info);
     const [pos, setPos] = React.useState({ left: 16, bottom: 72, maxH: 480 });
     const chipRef = React.useRef(null);
     const popRef = React.useRef(null);
@@ -287,13 +287,9 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
       },
     }), [sessionId]);
 
-    // 启动后 9 秒静默检查 npm 更新
+    // 启动后 9 秒静默检查正式版，不自动安装。
     React.useEffect(() => {
-      const timer = setTimeout(() => {
-        checkNpmUpdate(false).then((info) => {
-          if (info) setUpdateInfo(info);
-        });
-      }, 9000);
+      const timer = setTimeout(() => checkUpdate(), 9000);
       return () => clearTimeout(timer);
     }, []);
 
@@ -330,15 +326,9 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
       };
     }, [open, updatePosition]);
 
-    const copyUpdateCmd = () => {
-      if (!updateInfo?.latest) return;
-      const cmd = `dsh plugin --profile desktop add dsh-eva-skins@${updateInfo.latest}`;
-      navigator.clipboard?.writeText?.(cmd).catch(() => {});
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    };
-
     const chipLabel = isOff ? "默认" : unit.unitLabel;
+    const updateLabel = updateInfo?.hasUpdate
+      ? `${t?.("update.available") || zh["update.available"]} v${updateInfo.latest}` : null;
     const audioOn = state.voice || state.sfx;
     const openUnits = (event) => {
       event.stopPropagation();
@@ -353,7 +343,8 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
           type="button"
           className={`evsk-capsule u2-chip${open ? " is-open" : ""}${berserkActive ? " is-berserk" : ""}`}
           data-on={isOff ? "false" : "true"}
-          title="EVA 驾驶员胶囊控制台（切机体 / 资源额度监控 / 暴走 / 调参数 / 重播开机）"
+          aria-label={updateLabel ? `${chipLabel} · ${updateLabel}` : undefined}
+          title={updateLabel || "EVA 驾驶员胶囊控制台（切机体 / 资源额度监控 / 暴走 / 调参数 / 重播开机）"}
           onClick={() => setOpen((v) => !v)}
         >
           <span
@@ -505,11 +496,7 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
                     </div>
 
                     {updateInfo?.hasUpdate ? (
-                      <button type="button" className="evsk-pod-update" onClick={copyUpdateCmd}>
-                        {copied
-                          ? "✓ 已复制升级命令"
-                          : `新版本 v${updateInfo.latest} 可用 · 点击复制升级命令`}
-                      </button>
+                      <UpdateNotice key={updateInfo.latest} info={updateInfo} t={t} />
                     ) : null}
                   </div>
                 ) : tab === "telemetry" ? (

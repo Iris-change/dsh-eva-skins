@@ -4,13 +4,10 @@ DeepSeek Harness · EVA 皮肤合集 v3.0.4（四套）
 
 适用于 DSH Desktop 0.3 / 0.4，请使用桌面版随附的 dsh 命令管理 desktop profile。
 
-【最快的装法（推荐）· 不用解压】
-如果已用 ZIP 或本地目录安装，切换到 npm 前先备份原目录，pnpm 可能会清空它。
-彻底退出 DSH 后，在终端执行以下命令。
-
-    dsh plugin --profile desktop add dsh-eva-skins@3.0.4
-
-安装成功后重新打开 DSH。
+【DSH 0.4 提示旧插件不兼容，或 npm 找不到 3.0.4】
+不必先启用旧插件。请从 https://github.com/Iris-change/dsh-eva-skins/releases/tag/v3.0.4
+下载 dsh-eva-skins-3.0.4.zip（不是 Source code），按下方步骤安装。原来使用 ZIP 的请解压到新目录。
+重新打开 DSH 后，在「插件」中确认版本和启用状态。升级会保留原来的停用选择。
 
 ⚠ 防冲突提醒：若之前装过 `dsh-theme-eva`，请勿与 `dsh-eva-skins` 同时开启。
 
@@ -18,8 +15,8 @@ DeepSeek Harness · EVA 皮肤合集 v3.0.4（四套）
 1. 右键压缩包 → 全部解压缩，解压到一个单独的文件夹（里面附带运行所需的 node_modules，请整体保留）。
    不要在压缩包预览窗口里直接双击「一键安装.cmd」，
    那样它要用到的 lib 和 assets 还在压缩包里，会失败。
-2. 进解压出来的文件夹，双击「一键安装.cmd」。
-3. 看到「装好了」后，彻底退出 DSH 再打开。
+2. 彻底退出 DSH，进解压出来的文件夹，双击「一键安装.cmd」。
+3. 看到「装好了」后，重新打开 DSH。
 
 【怎么算装好了】
 启用皮肤后，输入框上方出现 MAGI 铭牌。点击左侧机体装甲或右侧编号钢印即可选择驾驶员。
@@ -34,14 +31,8 @@ v3.0 采用原创 3D + 2D 四幕开机序列，支持四档节奏：完整 / 4s 
 播放时点右下角「进入工作台 ↗」或按 Esc 可以立刻跳过。
 
 【更新到新版本】
-输入框左边的小指示灯变红闪动，说明有新版本；点开胶囊底部可直接复制升级命令。
-
-皮肤不会自动更新。看到有新版本时，跑一次（版本号以 Releases 页为准）：
-
-    dsh plugin --profile desktop add dsh-eva-skins@版本号
-
-注意：不带版本号的 add 不会升级，会保持原来的版本。
-改完同样要彻底退出 DSH 再打开。
+皮肤不会自动更新。出现红点时，打开胶囊的「机体与模式」，按提示查看发布页或复制 npm 命令。
+GitHub 和 npm 可能不同步；请核对目标版本支持的 DSH 范围。ZIP 用户建议继续用 ZIP 升级。
 
 【版本选择与回退】
   3.0.4 适配 DSH 0.3 / 0.4，使用新装甲输入框并支持按角色切换经典 LCL 橙色注入。
@@ -49,7 +40,7 @@ v3.0 采用原创 3D + 2D 四幕开机序列，支持四档节奏：完整 / 4s 
   每个 profile 只保留一个版本。各版本均可在下方地址下载。
   https://github.com/Iris-change/dsh-eva-skins/releases
 
-【切换版本（npm）】先彻底退出 DSH，再用 DSH 桌面版自带的 dsh 命令执行：
+【切换版本（仅当 npm 已发布目标版本时）】先彻底退出 DSH，再用 DSH 桌面版自带的 dsh 命令执行：
 
     最新版    dsh plugin --profile desktop add dsh-eva-skins@3.0.4
     原输入框  dsh plugin --profile desktop add dsh-eva-skins@3.0.1

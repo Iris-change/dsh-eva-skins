@@ -16,7 +16,8 @@ import { makeBrandMark, makeBrandName, makeHeroBrandMark, makeSidebarReplay } fr
 import { makeMagiSyncWidget } from "./hud-magi.jsx";
 import { makeBatteryWidget } from "./hud-battery.jsx";
 import { makeBerserkEffortWidget } from "./hud-berserk.jsx";
-import { checkNpmUpdate, makeCapsuleSwitcher } from "./capsule.jsx";
+import { makeCapsuleSwitcher } from "./capsule.jsx";
+import { checkUpdate } from "./updates.js";
 import { makeSettingsPanel } from "./settings.jsx";
 import { makeCinemaOverlay } from "./cinemaHost.jsx";
 import { makeSessionRowLed, makeSessionPanelSection } from "./session-seats.jsx";
@@ -103,7 +104,7 @@ export function apply(ctx) {
       setBerserk: (on) => prefs.set("manualBerserk", Boolean(on)),
       getPrefs: () => prefs.get(),
       setPref: (k, v) => prefs.set(k, v),
-      checkUpdate: (force = false) => checkNpmUpdate(force),
+      checkUpdate,
       units: themeEngine.units,
     };
     window.unit02Skin = handle;

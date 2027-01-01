@@ -4,7 +4,22 @@
 
 **v3.0.4 适配 DeepSeek Harness 0.4（兼容 DSH 0.3 / 0.4）**：扩展 `engines.dsh` 至 `^0.3.0-rc.3 || ^0.4.0-rc.1`，兼容 Cordis 4.3 关联服务键 `remote:account` 与 `@deepseek-ai/schemastery` 3.21+，并补齐 0.4 侧栏色阶 token；完整保留 v3.0.3 的**按角色经典 LCL 橙色注入开关**与 v3.0.2 的 **MAGI 战术输入终端**。
 
-[下载 Windows 版](https://github.com/Iris-change/dsh-eva-skins/releases/download/v3.0.4/dsh-eva-skins-3.0.4.zip) · [下载 macOS 版](https://github.com/Iris-change/dsh-eva-skins/releases/download/v3.0.4/dsh-eva-skins-3.0.4-mac.zip) · [npm](https://www.npmjs.com/package/dsh-eva-skins/v/3.0.4) · [版本记录](https://github.com/Iris-change/dsh-eva-skins/blob/v3.0.4/CHANGELOG.md)
+[下载 Windows 版](https://github.com/Iris-change/dsh-eva-skins/releases/download/v3.0.4/dsh-eva-skins-3.0.4.zip) · [下载 macOS 版](https://github.com/Iris-change/dsh-eva-skins/releases/download/v3.0.4/dsh-eva-skins-3.0.4-mac.zip) · [下载 3.0.4 安装包（.tgz）](https://github.com/Iris-change/dsh-eva-skins/releases/download/v3.0.4/dsh-eva-skins-3.0.4.tgz) · [版本记录](https://github.com/Iris-change/dsh-eva-skins/blob/v3.0.4/CHANGELOG.md)
+
+## 升级到 DSH 0.4 后，旧皮肤提示不兼容？
+
+旧版被拒载时不会显示胶囊。**不用先启用旧版，也不用豁免版本检查。** GitHub 和 [npm](https://www.npmjs.com/package/dsh-eva-skins?activeTab=versions) 单独发布。如果 npm 只列出 3.0.3 或安装 3.0.4 报找不到版本，请按原安装方式升级：
+
+- **ZIP 或本地目录安装**：继续使用[对应平台的 ZIP](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v3.0.4)，解压到新目录，不覆盖旧目录。不要直接切换到 npm 或 `.tgz`，以免损坏原来的链接目录。
+- **npm 安装或首次安装**：从 [v3.0.4 发布页](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v3.0.4) 下载 `dsh-eva-skins-3.0.4.tgz`（不是 Source code），保存在固定位置，不要解压。彻底退出 DSH，用桌面版随附的 `dsh` 执行下列命令，把引号内的内容换成文件的**绝对路径**：
+
+  ```bash
+  dsh plugin --profile desktop add "/path/to/dsh-eva-skins-3.0.4.tgz"
+  ```
+
+  本地包以 `file:` 路径记录，后续重装依赖可能还需要该文件。下次更新请手动换包，不能依赖 npm 版本列表。
+
+重新打开 DSH，在「插件」里确认 `dsh-eva-skins` 版本和启用状态。升级会保留原来的停用选择。
 
 ---
 
@@ -21,12 +36,12 @@
 > [!WARNING]
 > **用 ZIP 或本地目录安装过？切换到 npm 前先备份原目录。** 在 Windows 的 DSH 0.3.0-rc.5 和随附的 pnpm 11.28.5 上实测，从 `link:` 切到 npm 版本号安装可能清空原目录，即使先执行过 `remove`。建议继续用 ZIP 在独立目录间切换，尤其要保护本地源码。
 
-### 切换版本（npm，推荐）
+### 切换版本（npm 已发布目标版本时）
 
 先**彻底退出 DSH**，再用 **DSH Desktop 随附的 `dsh` 命令**。下面三条只执行目标版本对应的一条。
 
 ```bash
-# 安装或升级到最新版
+# 仅当 npm 已有 3.0.4 时
 dsh plugin --profile desktop add dsh-eva-skins@3.0.4
 
 # 恢复旧版简约输入框（仅 DSH 0.3）
@@ -104,7 +119,7 @@ dsh plugin --profile desktop add dsh-eva-skins@2.1.7
 
 ### 方式 A：zip（推荐，最简单）
 
-到 [Releases](https://github.com/Iris-change/dsh-eva-skins/releases) 下载对应平台的压缩包。
+到 [Releases](https://github.com/Iris-change/dsh-eva-skins/releases) 下载对应平台的压缩包。**安装前请彻底退出 DSH**（Windows 任务栏图标右键退出；macOS 按 `Cmd+Q`），仅关闭窗口不够。
 
 | 平台 | 文件 | 装法 |
 | --- | --- | --- |
@@ -113,40 +128,35 @@ dsh plugin --profile desktop add dsh-eva-skins@2.1.7
 
 ZIP 内已附带 Host 运行所需的 `@deepseek-ai/schemastery` 及其依赖（`node_modules/`），请整体保留解压目录。
 
-**装完必须彻底退出 DSH**（Windows 任务栏图标右键退出或任务管理器结束 `DeepSeek Harness.exe`；macOS 按 `Cmd+Q`），再重新打开。仅关闭窗口不会重载插件。
+安装成功后重新打开 DSH，核对「插件」中的版本和启用状态。
 
 ### 方式 B：从仓库直接装（免下载 zip）
 
+仓库不含依赖。先在克隆目录安装 Host 依赖，再用桌面版 CLI 添加该目录（将示例路径换成实际绝对路径）：
+
 ```bash
 git clone https://github.com/Iris-change/dsh-eva-skins.git
-dsh plugin --profile desktop add ./dsh-eva-skins
+cd dsh-eva-skins
+npm ci --omit=dev --ignore-scripts
+dsh plugin --profile desktop add "/path/to/dsh-eva-skins"
 ```
 
 或者直接把仓库地址发给 DSH 里的 Agent：「帮我把这个皮肤装上」。
 
 > 本地路径安装会在 profile 中记录 `link:` 软链——删除该文件夹会导致插件失效；希望长期稳定使用建议保留目录或通过方式 A / C 安装。
 
-### 方式 C：npm
+### 方式 C：npm 或本地安装包
 
-```bash
-dsh plugin --profile desktop add dsh-eva-skins@3.0.4
-```
-
-装完同样需要**彻底退出 DSH 再重新打开**。
+先查看 [npm 版本列表](https://www.npmjs.com/package/dsh-eva-skins?activeTab=versions)，有目标版本时使用上面的 npm 命令；没有时按文首说明下载 GitHub 发布的 `.tgz`。**DSH 0.4 不支持仅适配 0.3 的旧皮肤。**
 
 ### 更新到新版本
 
-**皮肤不会自动更新**。当输入框左下角胶囊圆点变红闪烁时，点开胶囊底部可一键复制最新升级命令。
+**皮肤不会自动安装更新。** 3.0.4 及之前的版本只检查 npm，可能不会提示 GitHub 新版。新版胶囊会查询 npm 和 GitHub Releases 的公开版本信息，完整结果缓存 6 小时。出现红点时，打开「机体与模式」：
 
-⚠️ 注意：**不带版本号的 `add` 不会覆盖已锁定的旧版本**。升级或回退时请显式指定版本号：
+- GitHub 版本较新：打开对应的发布页，先核对 DSH 兼容范围，再下载所需安装包。
+- npm 已发布同版或更新版：npm 用户可复制带确切版本的升级命令。ZIP 用户请继续从 [Releases](https://github.com/Iris-change/dsh-eva-skins/releases) 下载 ZIP。
 
-```bash
-dsh plugin --profile desktop add dsh-eva-skins@3.0.4   # 最新版（DSH 0.3 / 0.4）
-dsh plugin --profile desktop add dsh-eva-skins@3.0.1   # 原输入框版（仅 DSH 0.3）
-dsh plugin --profile desktop add dsh-eva-skins@2.1.7   # 经典版（仅 DSH 0.2 / 0.3）
-```
-
-改完后同样需要**彻底退出 DSH 再重新打开**。
+某个来源不可用时只显示能查到的结果。没有红点不代表所有来源都已检查成功。
 
 ### 让 Agent 帮你装
 
@@ -203,7 +213,7 @@ window.dshEvaSkins.getTelemetry()          // 读取当前实时遥测与账本�
 window.dshEvaSkins.refreshAccount()        // 立即刷新官方实时账户余额
 window.dshEvaSkins.replayBoot("fast")      // "full" | "fast"
 window.dshEvaSkins.setBerserk(true)        // 切换 400% 暴走视觉态
-window.dshEvaSkins.checkUpdate(true)       // 强制检查 npm 新版本
+window.dshEvaSkins.checkUpdate(true)       // 跳过缓存，检查 npm 与 GitHub 最新正式版
 ```
 
 ---
