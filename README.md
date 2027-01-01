@@ -12,7 +12,7 @@
 
 GitHub 和 [npm](https://www.npmjs.com/package/dsh-eva-skins?activeTab=versions) 单独发布。如果 npm 只列出 3.0.3 或安装 3.0.4 报找不到版本，请按原安装方式升级：
 
-- **ZIP 或本地目录安装**：继续使用[对应平台的 ZIP](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v3.0.4)，解压到新目录，不覆盖旧目录。不要直接切换到 npm 或 `.tgz`，以免损坏原来的链接目录。
+- **ZIP 或本地目录安装**：下载[对应平台的 ZIP](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v3.0.4)，解压到新目录，不覆盖旧目录。**彻底退出 DSH**，在新目录中双击 `一键安装.cmd`（Windows）或运行 `bash install-mac.command`（macOS）。请保留新目录，不要直接切换到 npm 或 `.tgz`，以免损坏原来的链接目录。
 - **npm 安装或首次安装**：从 [v3.0.4 发布页](https://github.com/Iris-change/dsh-eva-skins/releases/tag/v3.0.4) 下载 `dsh-eva-skins-3.0.4.tgz`（不是 Source code），保存在固定位置，不要解压。彻底退出 DSH，用桌面版随附的 `dsh` 执行下列命令，把引号内的内容换成文件的**绝对路径**：
 
   ```bash
@@ -162,7 +162,7 @@ dsh plugin --profile desktop add "/path/to/dsh-eva-skins"
 **皮肤不会自动安装更新。** 3.0.4 及之前的版本只检查 npm，可能不会提示 GitHub 新版。新版胶囊会查询 npm 和 GitHub Releases 的公开版本信息，完整结果缓存 6 小时。出现红点时，打开「机体与模式」：
 
 - GitHub 版本较新：打开对应的发布页，先核对 DSH 兼容范围，再下载所需安装包。
-- npm 已发布同版或更新版：npm 用户可复制带确切版本的升级命令。ZIP 用户请继续从 [Releases](https://github.com/Iris-change/dsh-eva-skins/releases) 下载 ZIP。
+- npm 已发布同版或更新版：npm 用户可复制带确切版本的升级命令。ZIP 或本地目录用户请在 [Releases](https://github.com/Iris-change/dsh-eva-skins/releases) 核对版本；若还没有对应的 ZIP，请等待发布，不要改用 npm 命令。
 
 来源不可用时，5 分钟内不重复自动查询外网。GitHub 暂时失联时可沿用 6 小时内查到的发布页；npm 失联时不沿用上次的复制命令。没有红点不代表所有来源都已检查成功。
 

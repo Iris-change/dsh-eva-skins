@@ -106,6 +106,19 @@ test("强刷时 GitHub 失联不退回旧 npm 命令，也不延长已知发布�
   assert.deepEqual(next.calls, [local, local, registry, api]);
 });
 
+test("GitHub 响应缺少有效版本时保留已确认的发布页，收到有效版本后以新响应为准", async () => {
+  const { checkUpdate, responses } = fixture();
+  assert.equal((await checkUpdate()).latest, "3.0.4");
+  for (const body of [{}, { tag_name: "invalid" }]) {
+    responses[api] = body;
+    const info = await checkUpdate(true);
+    assert.equal(info.releaseUrl, `${releases}/tag/v3.0.4`);
+    assert.equal(info.command, null);
+  }
+  responses[api] = { tag_name: "v3.0.3" };
+  assert.match((await checkUpdate(true)).command, /@3\.0\.3$/);
+});
+
 test("部分或全部断网后五分钟内不重复请求外网，强刷仍可重试", async () => {
   for (const allOffline of [false, true]) {
     let time = Date.now();
@@ -135,6 +148,25 @@ test("存储不可用时仍能跨会话复用结果，并在 npm 恢复后更新
   assert.equal((await checkUpdate(true)).command, null);
   responses[registry].version = "3.0.4";
   assert.match((await checkUpdate(true)).command, /@3\.0\.4$/);
+});
+
+test("存储写满时当前页复用内存结果，重新打开后不再读到旧的 npm 命令", async () => {
+  const { checkUpdate, responses, calls, storage } = fixture();
+  responses[api].tag_name = "v3.0.3";
+  assert.match((await checkUpdate()).command, /@3\.0\.3$/);
+
+  storage.set = () => { throw new DOMException("quota", "QuotaExceededError"); };
+  responses[api].tag_name = "v3.0.4";
+  assert.equal((await checkUpdate(true)).command, null);
+  calls.length = 0;
+  assert.equal((await checkUpdate()).latest, "3.0.4");
+  assert.deepEqual(calls, [local]);
+
+  const reopened = fixture({ storage });
+  const info = await reopened.checkUpdate();
+  assert.equal(info.command, null);
+  assert.equal(info.latest, "3.0.4");
+  assert.deepEqual(reopened.calls, [local, registry, api]);
 });
 
 test("无法确认本地版本或已换版本时，移除上一版本在胶囊中的操作", async () => {

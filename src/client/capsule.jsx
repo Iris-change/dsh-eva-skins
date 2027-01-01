@@ -326,7 +326,7 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
       };
     }, [open, updatePosition]);
 
-    const chipLabel = isOff ? "默认" : unit.unitLabel;
+    const chipLabel = isOff ? "默认" : berserkActive ? `${unit.unitLabel} · 400%` : unit.unitLabel;
     const updateLabel = updateInfo?.hasUpdate
       ? `${t?.("update.available") || zh["update.available"]} v${updateInfo.latest}` : null;
     const audioOn = state.voice || state.sfx;
@@ -351,9 +351,7 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
             className={`evsk-capsule-dot u2-chip-dot${updateInfo?.hasUpdate ? " has-update" : ""}`}
             aria-hidden="true"
           />
-          <span className="evsk-capsule-txt u2-chip-txt">
-            {berserkActive ? `${chipLabel} · 400%` : chipLabel}
-          </span>
+          <span className="evsk-capsule-txt u2-chip-txt">{chipLabel}</span>
           <span className="evsk-capsule-caret u2-chip-caret">▾</span>
         </button>
 
@@ -496,7 +494,7 @@ export function makeCapsuleSwitcher(prefs, apiHooks = {}) {
                     </div>
 
                     {updateInfo?.hasUpdate ? (
-                      <UpdateNotice key={updateInfo.latest} info={updateInfo} t={t} />
+                      <UpdateNotice key={updateInfo.command || updateInfo.releaseUrl} info={updateInfo} t={t} />
                     ) : null}
                   </div>
                 ) : tab === "telemetry" ? (

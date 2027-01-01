@@ -78,15 +78,19 @@ async function lookup(request) {
     ? stable(tag.slice(1)) : null;
   const at = Date.now();
   const result = { self, npm, github, at, githubAt: github ? at : null, partial: !npm || !github };
-  // GitHub 失联时，保留仍有效的发布页和原始时间。npm 失联则不复用旧命令。
-  if (!release && cached?.github && at - cached.githubAt < TTL) {
+  // 未取得有效的 GitHub 正式版时，只沿用仍有效的发布页，不延长时限或复用 npm 命令。
+  if (!github && cached?.github && at - cached.githubAt < TTL) {
     result.github = cached.github;
     result.githubAt = cached.githubAt;
   }
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify(result));
     fallback = null;
-  } catch { fallback = result; }
+  } catch {
+    fallback = result;
+    // 覆盖失败会留下旧命令；重载后应重新查询，而非回退到旧缓存。
+    try { localStorage.removeItem(CACHE_KEY); } catch { /* 存储可能被禁用 */ }
+  }
   return selectUpdate(result);
 }
 
